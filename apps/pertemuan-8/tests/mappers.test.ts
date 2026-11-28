@@ -50,6 +50,11 @@ test('mapCrateSearch mengikuti urutan crate dan melewati ID yang hilang', () => 
   assert.equal(nadin.artist, 'Nadin Amizah');
   assert.deepEqual(nadin.tags, ['pop', 'folk']);
   assert.equal(nadin.region, 'id');
+  const dup = mapCrateSearch(
+    { 'release-groups': [{ id: HMHAS, title: 'x', tags: [{ name: 'neo soul', count: 9 }, { name: 'Neo-Soul', count: 5 }, { name: 'r&b', count: 1 }] }] },
+    [{ id: HMHAS, region: 'west' }],
+  );
+  assert.deepEqual(dup[0].tags, ['neo soul', 'r&b']);
   assert.equal(nadin.artistLatin, null);
   assert.ok(nadin.aliases.includes('Nadin Amizah Harahap'));
 });

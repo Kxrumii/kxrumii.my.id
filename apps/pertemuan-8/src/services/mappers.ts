@@ -106,11 +106,19 @@ export function latinArtistName(credits: MbArtistCredit[] | undefined): string |
   return pick?.name ?? null;
 }
 
+/** Tag/genre terpopuler; varian kembar ("neo soul" vs "neo-soul") cuma diambil sekali. */
 function topNames(tags: MbTag[] | undefined, limit: number): string[] {
-  return [...(tags ?? [])]
-    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
-    .slice(0, limit)
-    .map((tag) => tag.name.toLowerCase());
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const tag of [...(tags ?? [])].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))) {
+    const name = tag.name.toLowerCase().trim();
+    const key = name.replace(/[\s_-]+/g, '');
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+    if (out.length === limit) break;
+  }
+  return out;
 }
 
 function summaryFrom(group: MbReleaseGroup, entry: CrateEntry | undefined, order: number): ReleaseSummary {

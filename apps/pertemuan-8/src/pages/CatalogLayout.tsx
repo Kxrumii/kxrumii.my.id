@@ -1,11 +1,23 @@
-import { Outlet } from 'react-router';
+import { NavLink, Outlet, useParams } from 'react-router';
+import { useCrate } from '../context/CrateContext';
 
+/** Layout bersarang buat /catalog dan /catalog/:releaseId (breadcrumb bersama). */
 export function CatalogLayout() {
+  const { releaseId } = useParams();
+  const { byId } = useCrate();
+  const current = releaseId ? byId.get(releaseId) : undefined;
+
   return (
-    <section>
-      <p className="eyebrow">NESTED ROUTE / CATALOG</p>
-      <h1>Book catalog.</h1>
+    <div className="catalog-layout">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <NavLink to="/catalog" end>Index</NavLink>
+          </li>
+          {releaseId && <li aria-current="page">{current?.title ?? 'Rilisan'}</li>}
+        </ol>
+      </nav>
       <Outlet />
-    </section>
+    </div>
   );
 }
