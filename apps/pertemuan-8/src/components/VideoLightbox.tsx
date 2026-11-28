@@ -29,8 +29,8 @@ export function VideoLightbox({ open, videoId, title, onClose }: VideoLightboxPr
       }}
     >
       <div className="lightbox__top">
-        <p className="eyebrow">Sedang diputar · {title}</p>
-        <button type="button" className="btn btn--compact" onClick={onClose}>
+        <p className="label">Sedang diputar · {title}</p>
+        <button type="button" className="text-link" onClick={onClose}>
           Tutup <span aria-hidden="true">✕</span>
         </button>
       </div>

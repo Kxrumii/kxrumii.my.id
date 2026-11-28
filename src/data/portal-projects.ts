@@ -61,7 +61,7 @@ export const portalProjects: PortalProject[] = [
     number: '08',
     href: '/tugas/pertemuan-8/',
     transitionPage: 'task-8',
-    canvasFallback: '#10110f',
+    canvasFallback: '#ecebe7',
     title: { id: 'Arsip Musik', en: 'Music Archive' },
     category: { id: '[Vinyl · React Router]', en: '[Vinyl · React Router]' },
     previews: [

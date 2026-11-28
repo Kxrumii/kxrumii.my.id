@@ -1,23 +1,40 @@
-import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { NavLink } from 'react-router';
 import { useCollection } from '../context/CollectionContext';
-import { useCrate } from '../context/CrateContext';
-import { useStage } from '../context/StageContext';
+import { useLoader } from '../context/LoaderContext';
 import { transitionIndex } from '../transition';
 
+/** Nav tengah atas: wordmark + tautan (titik di bawah yang aktif); status saat loader jalan. */
 export function SiteNav() {
   const { count } = useCollection();
-  // Selama loader jalan, tengah nav menampilkan status muat.
-  const { loaderStatus: status, loaderPhase } = useStage();
-  const { releases } = useCrate();
-  // Local state: menu di layar kecil.
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-
-  useEffect(() => setOpen(false), [pathname]);
+  const { status: loaderStatus, phase } = useLoader();
+  const loading = loaderStatus !== null && phase !== 'done';
 
   return (
     <header className="site-nav" data-transition-exit="" data-transition-enter="" style={transitionIndex(0)}>
+      <nav className="site-nav__center" aria-label="Navigasi utama">
+        <NavLink to="/" end className="site-nav__brand" aria-label="Arsip Musik, ke Archive">
+          Arsip<span>·</span>Musik
+        </NavLink>
+        {loading ? (
+          <span className="site-nav__status" role="status">
+            {loaderStatus} <span className="site-nav__spin" aria-hidden="true">↻</span>
+          </span>
+        ) : (
+          <ul className="site-nav__links">
+            <li>
+              <NavLink to="/" end>Archive</NavLink>
+            </li>
+            <li>
+              <NavLink to="/catalog">Index</NavLink>
+            </li>
+            <li>
+              <NavLink to="/collection">
+                Koleksi{count > 0 && <sup>{count}</sup>}
+              </NavLink>
+            </li>
+          </ul>
+        )}
+      </nav>
       <a
         className="site-nav__back"
         href="/tugas/"
@@ -25,47 +42,8 @@ export function SiteNav() {
         data-transition-page="portal"
         data-transition-canvas="#0b0b0b"
       >
-        <span aria-hidden="true">←</span> PAW / 08
+        PAW / 08 <span aria-hidden="true">↗</span>
       </a>
-
-      <nav className={`site-nav__pill${open ? ' is-open' : ''}`} aria-label="Navigasi utama">
-        <NavLink to="/" end className="site-nav__brand">
-          Arsip<span>●</span>Musik
-        </NavLink>
-        {status && loaderPhase !== 'done' ? (
-          <span className="site-nav__status" role="status">
-            <span className="spinner" aria-hidden="true" />
-            {status}
-          </span>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="site-nav__toggle"
-              aria-expanded={open}
-              aria-controls="site-nav-links"
-              onClick={() => setOpen((value) => !value)}
-            >
-              Menu
-            </button>
-            <ul id="site-nav-links" className="site-nav__links">
-              <li>
-                <NavLink to="/" end>Archive</NavLink>
-              </li>
-              <li>
-                <NavLink to="/catalog">
-                  Index <sup>{releases.length || ''}</sup>
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/collection">
-                  Koleksi <sup>{count || ''}</sup>
-                </NavLink>
-              </li>
-            </ul>
-          </>
-        )}
-      </nav>
     </header>
   );
 }

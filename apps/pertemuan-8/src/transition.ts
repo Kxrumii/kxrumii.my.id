@@ -8,7 +8,7 @@ import { installTransitionBridge, type TransitionBridge } from '@kxrumii/transit
 import { useEffect, type CSSProperties } from 'react';
 
 // Harus sama dengan background `:root` di style.css.
-const PAGE_CANVAS_COLOR = '#10110f';
+const PAGE_CANVAS_COLOR = '#ecebe7';
 
 declare global {
   interface Window {

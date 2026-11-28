@@ -2,19 +2,17 @@
  * Hitungan loader. Tiap tugas punya bobot dan progres 0..1; angka di layar
  * dikejar pelan-pelan, nggak pernah mundur, dan ketahan di 99 sampai scene siap.
  */
-export type LoadTask = 'fonts' | 'data' | 'engine' | 'covers' | 'frame';
+export type LoadTask = 'fonts' | 'data' | 'covers';
 
 export const LOAD_WEIGHTS: Readonly<Record<LoadTask, number>> = {
-  fonts: 0.1,
-  data: 0.35,
-  engine: 0.2,
-  covers: 0.25,
-  frame: 0.1,
+  fonts: 0.15,
+  data: 0.45,
+  covers: 0.4,
 };
 
 export type LoadState = Record<LoadTask, number>;
 
-export const EMPTY_LOAD: LoadState = { fonts: 0, data: 0, engine: 0, covers: 0, frame: 0 };
+export const EMPTY_LOAD: LoadState = { fonts: 0, data: 0, covers: 0 };
 
 const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 

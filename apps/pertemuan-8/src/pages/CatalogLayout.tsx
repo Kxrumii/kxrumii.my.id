@@ -9,14 +9,16 @@ export function CatalogLayout() {
 
   return (
     <div className="catalog-layout">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li>
-            <NavLink to="/catalog" end>Index</NavLink>
-          </li>
-          {releaseId && <li aria-current="page">{current?.title ?? 'Rilisan'}</li>}
-        </ol>
-      </nav>
+      {releaseId && (
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <NavLink to="/catalog" end>Index</NavLink>
+            </li>
+            <li aria-current="page">{current?.title ?? 'Rilisan'}</li>
+          </ol>
+        </nav>
+      )}
       <Outlet />
     </div>
   );

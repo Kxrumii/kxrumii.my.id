@@ -152,10 +152,13 @@ export function mapCrateSearch(response: MbSearchResponse, entries: readonly Cra
 }
 
 const isVinyl = (release: MbRelease) => (release.media ?? []).some((medium) => /vinyl/i.test(medium.format ?? ''));
+const isDigital = (release: MbRelease) =>
+  (release.media ?? []).length > 0 && (release.media ?? []).every((medium) => /digital/i.test(medium.format ?? ''));
 
 /**
- * Pilih satu pressing buat ditampilkan: official, vinyl dulu, edisi biasa
- * (tanpa keterangan "exclusive" dsb.), lalu tanggal paling awal.
+ * Pilih satu pressing buat ditampilkan: official, vinyl dulu, lalu format fisik
+ * lain (CD, kaset) sebelum digital, edisi biasa (tanpa keterangan "exclusive"
+ * dsb.), lalu tanggal paling awal.
  */
 export function pickPressing(releases: readonly MbRelease[]): MbRelease | null {
   if (releases.length === 0) return null;
@@ -163,6 +166,7 @@ export function pickPressing(releases: readonly MbRelease[]): MbRelease | null {
   const pool = official.length > 0 ? official : [...releases];
   const rank = (release: MbRelease) => [
     isVinyl(release) ? 0 : 1,
+    isDigital(release) ? 1 : 0,
     release.disambiguation ? 1 : 0,
     release.date ? 0 : 1,
   ];

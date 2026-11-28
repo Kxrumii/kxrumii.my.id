@@ -67,6 +67,8 @@ test('pickPressing memilih vinyl official edisi biasa', () => {
   const cd: MbRelease = { id: 'cd', status: 'Official', date: '2000', media: [{ format: 'CD' }] };
   const promo: MbRelease = { id: 'promo', status: 'Promotion', date: '1999', media: [{ format: '12" Vinyl' }] };
   assert.equal(pickPressing([promo, cd])?.id, 'cd');
+  const digital: MbRelease = { id: 'digital', status: 'Official', date: '1999', media: [{ format: 'Digital Media' }] };
+  assert.equal(pickPressing([digital, cd])?.id, 'cd', 'fisik lebih dulu dari digital');
 });
 
 test('mapReleaseDetail: tracklist per sisi, WILDFLOWER disorot, durasi dari recording', () => {

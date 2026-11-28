@@ -8,15 +8,12 @@ import { useCrate } from '../context/CrateContext';
 import { crate } from '../data/crate';
 import { useCatalogParams } from '../hooks/useCatalogParams';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { useStageScene } from '../hooks/useStageScene';
-import { HIDDEN } from '../scene/types';
 import { errorMessage } from '../services/http';
 import { decadeOptions, queryCatalog, REGION_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
 
 /** Index: semua rilisan dengan search, filter, sort, dan pagination di URL. */
 export function CatalogPage() {
   usePageTitle('Index');
-  useStageScene(() => HIDDEN, 'hidden');
   const { status, error, retry, releases } = useCrate();
   const { params, update, reset, isFiltered } = useCatalogParams();
   const result = useMemo(() => queryCatalog(releases, params), [releases, params]);
@@ -62,7 +59,7 @@ export function CatalogPage() {
           kind="error"
           title="Index gagal dimuat."
           message={errorMessage(error)}
-          action={<button type="button" className="btn btn--solid" onClick={retry}>Coba lagi</button>}
+          action={<button type="button" className="cta cta--small" onClick={retry}>Coba lagi</button>}
         />
       )}
 
@@ -71,7 +68,7 @@ export function CatalogPage() {
           kind="empty"
           title="Nggak ada rilisan yang cocok."
           message={params.q ? `Belum ada yang cocok dengan “${params.q}”. Coba kata lain atau longgarkan filternya.` : 'Coba longgarkan filternya.'}
-          action={<button type="button" className="btn btn--solid" onClick={reset}>Reset pencarian</button>}
+          action={<button type="button" className="cta cta--small" onClick={reset}>Reset pencarian</button>}
         />
       )}
 

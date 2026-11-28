@@ -33,7 +33,7 @@ export function NoteForm({ release }: { release: ReleaseSummary }) {
   return (
     <form className="note-form" noValidate onSubmit={handleSubmit}>
       <fieldset className="note-form__rating" aria-describedby={show('rating') ? `${id}-rating-error` : undefined}>
-        <legend className="eyebrow">Rating</legend>
+        <legend className="label">Rating</legend>
         <div className="stars" onBlur={() => setTouched((value) => ({ ...value, rating: true }))}>
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className={n <= rating ? 'is-on' : ''}>
@@ -53,7 +53,7 @@ export function NoteForm({ release }: { release: ReleaseSummary }) {
       </fieldset>
 
       <div className="note-form__field">
-        <label htmlFor={`${id}-text`} className="eyebrow">Catatan dengar</label>
+        <label htmlFor={`${id}-text`} className="label">Catatan dengar</label>
         <textarea
           id={`${id}-text`}
           value={text}
@@ -72,11 +72,11 @@ export function NoteForm({ release }: { release: ReleaseSummary }) {
       </div>
 
       <div className="note-form__actions">
-        <button type="submit" className="btn btn--solid">
+        <button type="submit" className="cta cta--small">
           {existing ? 'Perbarui catatan' : 'Simpan catatan'}
         </button>
         {existing && (
-          <button type="button" className="btn" onClick={() => clearNote(release.id)}>
+          <button type="button" className="text-link" onClick={() => clearNote(release.id)}>
             Hapus catatan
           </button>
         )}

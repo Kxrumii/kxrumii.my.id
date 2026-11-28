@@ -15,7 +15,7 @@ export function Tracklist({ tracks }: { tracks: Track[] }) {
     <div className="tracklist">
       {[...groups].map(([side, list]) => (
         <section key={side} className="tracklist__side">
-          <h3 className="eyebrow">{side}</h3>
+          <h3 className="label">{side}</h3>
           <ol>
             {list.map((track) => (
               <li key={track.id} className={track.featured ? 'is-featured' : ''}>

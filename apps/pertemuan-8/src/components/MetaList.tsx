@@ -5,7 +5,7 @@ export interface MetaItem {
   value: ReactNode;
 }
 
-/** Daftar label–nilai bergaya kredit film. Item kosong dilewati. */
+/** Baris label–nilai bergaris tipis (label kapital kecil di kiri, nilai di kanan). */
 export function MetaList({ items, className = '' }: { items: MetaItem[]; className?: string }) {
   const visible = items.filter((item) => item.value !== null && item.value !== undefined && item.value !== '');
   return (

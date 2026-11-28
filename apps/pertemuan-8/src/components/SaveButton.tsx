@@ -1,18 +1,17 @@
 import { useCollection } from '../context/CollectionContext';
 import type { ReleaseSummary } from '../types';
 
-export function SaveButton({ release, compact = false }: { release: ReleaseSummary; compact?: boolean }) {
+export function SaveButton({ release, large = false }: { release: ReleaseSummary; large?: boolean }) {
   const { isSaved, toggle } = useCollection();
   const saved = isSaved(release.id);
   return (
     <button
       type="button"
-      className={`btn ${saved ? 'btn--on' : ''} ${compact ? 'btn--compact' : ''}`}
+      className={large ? 'cta' : `text-link${saved ? ' is-on' : ''}`}
       aria-pressed={saved}
       onClick={() => toggle(release)}
     >
-      <span aria-hidden="true">{saved ? '●' : '+'}</span>
-      {saved ? 'Tersimpan' : 'Simpan'}
+      {saved ? (large ? 'Tersimpan' : '● Tersimpan') : large ? 'Simpan' : 'Simpan'}
     </button>
   );
 }

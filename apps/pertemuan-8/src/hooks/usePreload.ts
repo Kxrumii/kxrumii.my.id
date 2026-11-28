@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useCrate } from '../context/CrateContext';
-import { useStage } from '../context/StageContext';
 import { loadCover } from '../services/coverArt';
 import { EMPTY_LOAD, totalProgress, type LoadState } from '../utils/progress';
 
@@ -27,11 +26,10 @@ function useRequiredCovers(): string[] | null {
 
 /**
  * Progres loader dari pekerjaan yang benar-benar terjadi: font, data crate,
- * engine three, cover di layar pertama, dan frame pertama scene.
+ * dan cover yang tampil di layar pertama.
  */
 export function usePreload(): { progress: number; state: LoadState; failed: boolean } {
   const { status } = useCrate();
-  const { mode, frameReady } = useStage();
   const covers = useRequiredCovers();
   const [fonts, setFonts] = useState(0);
   const [coverProgress, setCoverProgress] = useState(0);
@@ -72,9 +70,7 @@ export function usePreload(): { progress: number; state: LoadState; failed: bool
     ...EMPTY_LOAD,
     fonts,
     data: status === 'loading' ? 0 : 1,
-    engine: mode === 'pending' ? 0 : 1,
     covers: coverProgress,
-    frame: mode === 'fallback' || frameReady ? 1 : 0,
   };
   return { progress: totalProgress(state), state, failed: status === 'error' };
 }

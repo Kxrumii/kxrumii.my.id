@@ -1,45 +1,40 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { InfoPanel } from '../components/InfoPanel';
-import { RecordCrate } from '../components/RecordCrate';
+import { RecordRow } from '../components/RecordRow';
 import { StatusView } from '../components/StatusView';
 import { VideoLightbox } from '../components/VideoLightbox';
 import { useCrate } from '../context/CrateContext';
-import { useStage } from '../context/StageContext';
+import { useLoader } from '../context/LoaderContext';
 import { useArchiveFocus } from '../hooks/useArchiveFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useRecordNavigate } from '../hooks/useRecordNavigate';
 import { useShelfControls } from '../hooks/useShelfControls';
-import { useStageScene } from '../hooks/useStageScene';
-import { HIDDEN } from '../scene/types';
 import { errorMessage } from '../services/http';
+import { padIndex } from '../utils/format';
 
-/** Halaman utama: rak vinyl yang bisa dibalik, plus panel info rilisan yang fokus. */
+/** Halaman utama: jajaran sleeve yang bisa digeser, plus kartu info rilisan yang disorot. */
 export function ArchivePage() {
   const { status, error, retry, releases } = useCrate();
   const { index, setIndex } = useArchiveFocus(releases);
+  const { phase } = useLoader();
+  // Local state: sleeve yang sedang di-hover/disorot dan lightbox video.
+  const [hovered, setHovered] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  const focused = releases[index];
-  const { stage, mode } = useStage();
-  usePageTitle(focused ? `${focused.title} — ${focused.artist}` : null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const open = useRecordNavigate();
+  const shown = releases[hovered ?? index];
+  usePageTitle(shown ? `${shown.title} — ${shown.artist}` : null);
 
-  useStageScene(
-    () => (status === 'success' ? { mode: 'shelf', records: releases, focus: index } : HIDDEN),
-    `shelf:${status}:${index}:${releases.length}`,
-  );
-
-  // Mode WebGL: klik/hover dicek lewat raycast ke sleeve 3D.
-  const select = (next: number) => (next === index ? navigate(`/catalog/${releases[next].id}`) : setIndex(next));
-  const pickIndex = (x: number, y: number) => {
-    const id = mode === 'webgl' ? stage?.pick(x, y) : null;
-    return id ? releases.findIndex((release) => release.id === id) : -1;
+  const step = (direction: 1 | -1) => {
+    setHovered(null);
+    setIndex(index + direction);
   };
 
-  useShelfControls(stageRef, {
-    enabled: status === 'success' && !playing,
-    onStep: (direction) => setIndex(index + direction),
-    onOpen: () => focused && navigate(`/catalog/${focused.id}`),
+  useShelfControls(rowRef, {
+    enabled: status === 'success' && !playing && phase === 'done',
+    onStep: step,
+    onOpen: () => releases[index] && open(`/catalog/${releases[index].id}`, rowRef.current?.querySelector('.is-focus .record')),
   });
 
   if (status === 'error') {
@@ -49,70 +44,54 @@ export function ArchivePage() {
           kind="error"
           title="Arsip belum bisa dibuka."
           message={errorMessage(error)}
-          action={<button type="button" className="btn btn--solid" onClick={retry}>Coba lagi</button>}
+          action={<button type="button" className="cta cta--small" onClick={retry}>Coba lagi</button>}
         />
       </div>
     );
   }
 
-  if (status === 'loading' || !focused) {
+  if (status === 'loading' || !shown) {
     return (
       <div className="archive archive--status">
-        <StatusView kind="loading" title="Menyiapkan rak vinyl…" message="Mengambil data rilisan dari MusicBrainz." />
+        <StatusView kind="loading" title="Menyiapkan piringan…" message="Mengambil data rilisan dari MusicBrainz." />
       </div>
     );
   }
 
   return (
     <div className="archive">
-      <div className="archive__intro">
-        <p className="eyebrow">Arsip musik · Barat, J-pop, Indonesia</p>
-        <p className="archive__lede">
-          Balik rak ini satu per satu.<br />Tiap sleeve menyimpan satu piringan.
-        </p>
+      <div ref={rowRef} className="archive__stage">
+        <RecordRow
+          releases={releases}
+          focus={index}
+          hovered={hovered}
+          intro={phase === 'loading'}
+          onHover={setHovered}
+          onOpen={(target, source) => open(`/catalog/${releases[target].id}`, source)}
+        />
       </div>
 
-      <div
-        ref={stageRef}
-        className="archive__stage"
-        onClick={(event) => {
-          const hit = pickIndex(event.clientX, event.clientY);
-          if (hit >= 0) select(hit);
-        }}
-        onPointerMove={(event) => {
-          if (mode !== 'webgl' || event.buttons) return;
-          event.currentTarget.style.cursor = pickIndex(event.clientX, event.clientY) >= 0 ? 'pointer' : '';
-        }}
-      >
-        <RecordCrate releases={releases} focus={index} onSelect={select} />
-      </div>
-
-      <InfoPanel release={focused} index={index} total={releases.length} onPlay={() => setPlaying(true)} />
+      <InfoPanel release={shown} onPlay={() => setPlaying(true)} />
 
       <div className="archive__controls">
-        <p className="eyebrow archive__hint">Scroll · drag · ← →</p>
-        <div className="archive__buttons">
-          <button type="button" className="btn btn--round" aria-label="Rilisan sebelumnya" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-            ←
-          </button>
-          <button
-            type="button"
-            className="btn btn--round"
-            aria-label="Rilisan berikutnya"
-            disabled={index === releases.length - 1}
-            onClick={() => setIndex(index + 1)}
-          >
-            →
-          </button>
-        </div>
-        <Link to="/catalog" className="archive__index-link">Lihat semua di Index ↗</Link>
+        <span className="archive__hint">Scroll · drag · ← →</span>
+        <span className="archive__index" aria-label={`Rilisan ${index + 1} dari ${releases.length}`}>
+          {padIndex(index + 1, releases.length)} / {releases.length}
+        </span>
+        <button type="button" className="text-link" disabled={index === 0} onClick={() => step(-1)}>
+          ← Sebelumnya
+        </button>
+        <button type="button" className="text-link" disabled={index === releases.length - 1} onClick={() => step(1)}>
+          Berikutnya →
+        </button>
+        <Link to="/catalog" className="text-link">Lihat semua</Link>
       </div>
 
-      {focused.youtubeId && (
+      {shown.youtubeId && (
         <VideoLightbox
           open={playing}
-          videoId={focused.youtubeId}
-          title={`${focused.featuredTrack ?? focused.title} — ${focused.artist}`}
+          videoId={shown.youtubeId}
+          title={`${shown.featuredTrack ?? shown.title} — ${shown.artist}`}
           onClose={() => setPlaying(false)}
         />
       )}

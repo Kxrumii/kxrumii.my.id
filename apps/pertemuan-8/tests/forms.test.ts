@@ -15,8 +15,8 @@ test('validateNote mewajibkan rating dan panjang catatan', () => {
 
 test('totalProgress memakai bobot', () => {
   assert.equal(totalProgress(EMPTY_LOAD), 0);
-  assert.equal(totalProgress({ fonts: 1, data: 1, engine: 1, covers: 1, frame: 1 }), 1);
-  assert.ok(Math.abs(totalProgress({ ...EMPTY_LOAD, data: 1 }) - 0.35) < 1e-9);
+  assert.equal(totalProgress({ fonts: 1, data: 1, covers: 1 }), 1);
+  assert.ok(Math.abs(totalProgress({ ...EMPTY_LOAD, data: 1 }) - 0.45) < 1e-9);
   assert.equal(totalProgress({ ...EMPTY_LOAD, data: 5 }), totalProgress({ ...EMPTY_LOAD, data: 1 }));
 });
 

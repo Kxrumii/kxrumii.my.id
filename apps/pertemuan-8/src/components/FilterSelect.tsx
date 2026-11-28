@@ -12,7 +12,7 @@ export function FilterSelect<T extends string>({ label, value, options, onChange
   const id = useId();
   return (
     <div className="select">
-      <label htmlFor={id} className="eyebrow">{label}</label>
+      <label htmlFor={id} className="label">{label}</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value as T)}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>

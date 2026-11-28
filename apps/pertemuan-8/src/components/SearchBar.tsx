@@ -33,7 +33,7 @@ export function SearchBar({ value, onSearch, placeholder = 'Cari judul, artis, a
         onSearch(draft.trim());
       }}
     >
-      <label htmlFor={id} className="eyebrow">Cari</label>
+      <label htmlFor={id} className="label">Cari</label>
       <div className="search__field">
         <input
           id={id}
