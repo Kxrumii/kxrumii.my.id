@@ -19,7 +19,7 @@ Website personal yang dibangun dengan Astro, Tailwind CSS, dan GSAP. Di sini ada
 | 01 | HTML5, Tailwind CSS | Halaman profil diri dengan HTML5 semantik |
 | 06 | TypeScript, Vite | Aplikasi pengelola daftar tugas kuliah |
 | 07 | React, TypeScript, Vite | Showreel karya editku (spiral dan list) |
-| 08 | React Router, TypeScript, Vite | Aplikasi multi-halaman dengan routing |
+| 08 | React Router, TypeScript, Vite | Music Archive: katalog piringan hitam dengan pemutar album |
 
 Source code tiap tugas ada di folder `apps/` masing-masing.
 
@@ -129,7 +129,7 @@ Website utama ada di `src/`, sedangkan source code aplikasi tugas ada di `apps/`
 | `/tugas/pertemuan-1/` | Tugas HTML5 |
 | `/tugas/pertemuan-6/` | Aplikasi TypeScript |
 | `/tugas/pertemuan-7/` | Showreel karya edit (spiral dan list) |
-| `/tugas/pertemuan-8/` | Aplikasi React Router |
+| `/tugas/pertemuan-8/` | Music Archive (arsip musik dan pemutar album) |
 
 ## Deployment
 

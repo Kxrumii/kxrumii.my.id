@@ -691,7 +691,8 @@ a:focus-visible .record.is-hover-out .record__vinyl {
   width: 100%;
   margin: 0;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 0.14em;
+  /* Cukup buat ekor huruf "g" supaya nggak tertembus garis bawah. */
+  padding-bottom: 0.28em;
   font: 300 clamp(64px, 11vw, 168px) / 0.9 var(--serif);
   font-variation-settings: 'opsz' 144, 'SOFT' 50;
   letter-spacing: -0.03em;

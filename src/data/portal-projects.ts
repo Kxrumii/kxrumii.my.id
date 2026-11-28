@@ -65,8 +65,8 @@ export const portalProjects: PortalProject[] = [
     title: { id: 'Arsip Musik', en: 'Music Archive' },
     category: { id: '[Vinyl · React Router]', en: '[Vinyl · React Router]' },
     previews: [
-      { key: 'music-archive', altId: 'Halaman arsip musik', altEn: 'Music archive page preview' },
-      { key: 'music-release', altId: 'Pemutar album dengan turntable', altEn: 'Album player with a turntable' },
+      { key: 'music-archive', altId: 'Jajaran piringan di halaman arsip musik', altEn: 'Record row on the music archive page', image: '/portal/previews/music-archive.webp' },
+      { key: 'music-release', altId: 'Pemutar album dengan turntable', altEn: 'Album player with a turntable', image: '/portal/previews/music-release.webp' },
     ],
   },
 ];
