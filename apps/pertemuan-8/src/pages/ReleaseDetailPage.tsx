@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { MetaList } from '../components/MetaList';
 import { NextRelease } from '../components/NextRelease';
@@ -11,6 +11,7 @@ import { VideoLightbox } from '../components/VideoLightbox';
 import { VinylDisc } from '../components/VinylDisc';
 import { useCrate } from '../context/CrateContext';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useStageScene } from '../hooks/useStageScene';
 import { useRelease } from '../hooks/useRelease';
 import { ApiError, errorMessage } from '../services/http';
 import { musicBrainzReleaseUrl } from '../services/musicbrainz';
@@ -23,10 +24,27 @@ export function ReleaseDetailPage() {
   const { releases, byId } = useCrate();
   const detail = useRelease(releaseId);
   const [playing, setPlaying] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLDivElement>(null);
 
-  // Ringkasan dari crate bisa langsung tampil selagi detailnya dimuat.
-  const summary = detail.data ?? (releaseId ? byId.get(releaseId) : undefined);
+  // Ringkasan dari crate bisa langsung tampil selagi detailnya dimuat. Lookup detail
+  // nggak membawa alias artis, jadi nama Latin-nya tetap diambil dari crate.
+  const fromCrate = releaseId ? byId.get(releaseId) : undefined;
+  const summary = detail.data
+    ? { ...detail.data, artistLatin: detail.data.artistLatin ?? fromCrate?.artistLatin ?? null }
+    : fromCrate;
   usePageTitle(summary ? `${summary.title} — ${summary.artist}` : 'Rilisan');
+
+  const inCrate = summary !== undefined && summary.order >= 0 && releases.length > 0;
+  const next = inCrate ? releases[(summary.order + 1) % releases.length] : undefined;
+  // Panggung 3D: sleeve + piringan menempel di kotak hero, piringan berikutnya di bawah.
+  useStageScene(
+    () =>
+      summary
+        ? { mode: 'detail', hero: summary, heroEl: heroRef.current, next: next ?? null, nextEl: nextRef.current }
+        : null,
+    `detail:${summary?.id ?? ''}:${next?.id ?? ''}`,
+  );
 
   if (detail.status === 'error' && !summary) {
     const notFound = detail.error instanceof ApiError && detail.error.kind === 'not-found';
@@ -50,13 +68,11 @@ export function ReleaseDetailPage() {
   }
 
   const full = detail.data;
-  const inCrate = summary.order >= 0 && releases.length > 0;
-  const next = inCrate ? releases[(summary.order + 1) % releases.length] : undefined;
 
   return (
     <article className="detail">
       <div className="detail__hero">
-        <div className="detail__visual">
+        <div ref={heroRef} className="detail__visual">
           <VinylDisc id={summary.id} spinning className="detail__disc" />
           <SleeveArt id={summary.id} title={summary.title} artist={summary.artist} size={500} loading="eager" className="detail__sleeve" />
         </div>
@@ -125,7 +141,7 @@ export function ReleaseDetailPage() {
         </section>
       </div>
 
-      {next && <NextRelease release={next} total={releases.length} />}
+      {next && <NextRelease release={next} total={releases.length} discRef={nextRef} />}
 
       {summary.youtubeId && (
         <VideoLightbox

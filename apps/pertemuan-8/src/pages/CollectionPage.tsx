@@ -3,12 +3,15 @@ import { SleeveArt } from '../components/SleeveArt';
 import { StatusView } from '../components/StatusView';
 import { useCollection } from '../context/CollectionContext';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useStageScene } from '../hooks/useStageScene';
+import { HIDDEN } from '../scene/types';
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Koleksi pribadi: rilisan yang disimpan beserta catatannya (global state). */
 export function CollectionPage() {
   usePageTitle('Koleksi');
+  useStageScene(() => HIDDEN, 'hidden');
   const { saved, remove } = useCollection();
 
   return (

@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { RootLayout } from './components/RootLayout';
 import { CollectionProvider } from './context/CollectionContext';
 import { CrateProvider } from './context/CrateContext';
+import { StageProvider } from './context/StageContext';
 import { ArchivePage } from './pages/ArchivePage';
 import { CatalogLayout } from './pages/CatalogLayout';
 import { CatalogPage } from './pages/CatalogPage';
@@ -14,6 +15,7 @@ export default function App() {
     <BrowserRouter basename="/tugas/pertemuan-8">
       <CrateProvider>
         <CollectionProvider>
+          <StageProvider>
           <Routes>
             <Route element={<RootLayout />}>
               <Route index element={<ArchivePage />} />
@@ -25,6 +27,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
+          </StageProvider>
         </CollectionProvider>
       </CrateProvider>
     </BrowserRouter>

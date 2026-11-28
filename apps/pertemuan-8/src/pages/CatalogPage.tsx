@@ -8,12 +8,15 @@ import { useCrate } from '../context/CrateContext';
 import { crate } from '../data/crate';
 import { useCatalogParams } from '../hooks/useCatalogParams';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useStageScene } from '../hooks/useStageScene';
+import { HIDDEN } from '../scene/types';
 import { errorMessage } from '../services/http';
 import { decadeOptions, queryCatalog, REGION_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
 
 /** Index: semua rilisan dengan search, filter, sort, dan pagination di URL. */
 export function CatalogPage() {
   usePageTitle('Index');
+  useStageScene(() => HIDDEN, 'hidden');
   const { status, error, retry, releases } = useCrate();
   const { params, update, reset, isFiltered } = useCatalogParams();
   const result = useMemo(() => queryCatalog(releases, params), [releases, params]);

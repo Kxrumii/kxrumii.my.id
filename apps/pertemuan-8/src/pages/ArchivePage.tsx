@@ -5,9 +5,12 @@ import { RecordCrate } from '../components/RecordCrate';
 import { StatusView } from '../components/StatusView';
 import { VideoLightbox } from '../components/VideoLightbox';
 import { useCrate } from '../context/CrateContext';
+import { useStage } from '../context/StageContext';
 import { useArchiveFocus } from '../hooks/useArchiveFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useShelfControls } from '../hooks/useShelfControls';
+import { useStageScene } from '../hooks/useStageScene';
+import { HIDDEN } from '../scene/types';
 import { errorMessage } from '../services/http';
 
 /** Halaman utama: rak vinyl yang bisa dibalik, plus panel info rilisan yang fokus. */
@@ -18,7 +21,20 @@ export function ArchivePage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const focused = releases[index];
+  const { stage, mode } = useStage();
   usePageTitle(focused ? `${focused.title} — ${focused.artist}` : null);
+
+  useStageScene(
+    () => (status === 'success' ? { mode: 'shelf', records: releases, focus: index } : HIDDEN),
+    `shelf:${status}:${index}:${releases.length}`,
+  );
+
+  // Mode WebGL: klik/hover dicek lewat raycast ke sleeve 3D.
+  const select = (next: number) => (next === index ? navigate(`/catalog/${releases[next].id}`) : setIndex(next));
+  const pickIndex = (x: number, y: number) => {
+    const id = mode === 'webgl' ? stage?.pick(x, y) : null;
+    return id ? releases.findIndex((release) => release.id === id) : -1;
+  };
 
   useShelfControls(stageRef, {
     enabled: status === 'success' && !playing,
@@ -56,12 +72,19 @@ export function ArchivePage() {
         </p>
       </div>
 
-      <div ref={stageRef} className="archive__stage" data-stage="">
-        <RecordCrate
-          releases={releases}
-          focus={index}
-          onSelect={(next) => (next === index ? navigate(`/catalog/${focused.id}`) : setIndex(next))}
-        />
+      <div
+        ref={stageRef}
+        className="archive__stage"
+        onClick={(event) => {
+          const hit = pickIndex(event.clientX, event.clientY);
+          if (hit >= 0) select(hit);
+        }}
+        onPointerMove={(event) => {
+          if (mode !== 'webgl' || event.buttons) return;
+          event.currentTarget.style.cursor = pickIndex(event.clientX, event.clientY) >= 0 ? 'pointer' : '';
+        }}
+      >
+        <RecordCrate releases={releases} focus={index} onSelect={select} />
       </div>
 
       <InfoPanel release={focused} index={index} total={releases.length} onPlay={() => setPlaying(true)} />

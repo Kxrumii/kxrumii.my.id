@@ -93,6 +93,8 @@ img {
 }
 
 .app-main {
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: min(1240px, calc(100% - 48px));
   margin: 0 auto;
@@ -105,6 +107,8 @@ img {
 }
 
 .app-footer {
+  position: relative;
+  z-index: 1;
   width: min(1240px, calc(100% - 48px));
   margin: 0 auto;
   padding: 22px 0 30px;
@@ -1039,6 +1043,7 @@ img {
   right: -6%;
   top: 50%;
   width: min(42vw, 420px);
+  aspect-ratio: 1;
   transform: translateY(-50%);
   opacity: 0.85;
 }
@@ -1263,6 +1268,137 @@ img {
   place-items: center;
 }
 
+/* ── Panggung 3D ───────────────────────────────────────── */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* Saat WebGL aktif, visual CSS diganti objek 3D (kotaknya tetap jadi acuan posisi). */
+.stage-webgl .crate {
+  display: none;
+}
+
+.stage-webgl .detail__visual > *,
+.stage-webgl .next-release__disc {
+  opacity: 0;
+}
+
+/* ── Loader ────────────────────────────────────────────── */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+}
+
+.loader__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  transition: opacity 0.7s ease 0.05s;
+}
+
+.loader__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  transition: opacity 0.6s ease, transform 0.9s var(--ease);
+}
+
+.loader__track,
+.loader__progress {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.loader__track {
+  stroke: var(--line);
+}
+
+.loader__progress {
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+
+.loader__count {
+  position: absolute;
+  left: 28px;
+  bottom: 18px;
+  margin: 0;
+  font: 600 clamp(96px, 17vw, 240px) / 0.8 var(--sans);
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.5s ease, transform 0.9s var(--ease);
+}
+
+.loader__caption {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  max-width: 260px;
+  text-align: right;
+  transition: opacity 0.4s ease;
+}
+
+/* Hand-off: latar hilang, cincin jadi label piringan, angka turun keluar layar. */
+.loader--handoff {
+  pointer-events: none;
+}
+
+.loader--handoff .loader__veil {
+  opacity: 0;
+}
+
+.loader--handoff .loader__ring {
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-90deg) scale(1.08);
+}
+
+.loader--handoff .loader__count {
+  opacity: 0;
+  transform: translateY(40%);
+}
+
+.loader--handoff .loader__caption {
+  opacity: 0;
+}
+
+/* Tanpa WebGL nggak ada label yang menggantikan cincin, jadi cincinnya mengecil saja. */
+.loader--handoff:not(.loader--webgl) .loader__ring {
+  transform: translate(-50%, -50%) rotate(-90deg) scale(0.9);
+}
+
+/* Konten halaman menunggu loader, lalu masuk bareng kamera mundur. */
+.app-shell[data-loader='loading'] .app-main,
+.app-shell[data-loader='loading'] .app-footer {
+  opacity: 0;
+}
+
+.app-shell[data-loader='handoff'] .app-main,
+.app-shell[data-loader='handoff'] .app-footer {
+  animation: route-in 1.1s var(--ease) 0.55s both;
+}
+
+.route {
+  animation: route-in 0.7s var(--ease) both;
+}
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ── Responsif ─────────────────────────────────────────── */
 @media (max-width: 960px) {
   .controls {
@@ -1432,7 +1568,10 @@ img {
     transform: translateX(34%);
   }
 
-  .info-panel__title {
+  .info-panel__title,
+  .route,
+  .app-shell[data-loader='handoff'] .app-main,
+  .app-shell[data-loader='handoff'] .app-footer {
     animation: none;
   }
 }

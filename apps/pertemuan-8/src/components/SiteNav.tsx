@@ -2,15 +2,13 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useCollection } from '../context/CollectionContext';
 import { useCrate } from '../context/CrateContext';
+import { useStage } from '../context/StageContext';
 import { transitionIndex } from '../transition';
 
-interface SiteNavProps {
-  /** Label status di tengah nav selama loader jalan. */
-  status?: string | null;
-}
-
-export function SiteNav({ status = null }: SiteNavProps) {
+export function SiteNav() {
   const { count } = useCollection();
+  // Selama loader jalan, tengah nav menampilkan status muat.
+  const { loaderStatus: status, loaderPhase } = useStage();
   const { releases } = useCrate();
   // Local state: menu di layar kecil.
   const [open, setOpen] = useState(false);
@@ -34,7 +32,7 @@ export function SiteNav({ status = null }: SiteNavProps) {
         <NavLink to="/" end className="site-nav__brand">
           Arsip<span>●</span>Musik
         </NavLink>
-        {status ? (
+        {status && loaderPhase !== 'done' ? (
           <span className="site-nav__status" role="status">
             <span className="spinner" aria-hidden="true" />
             {status}
