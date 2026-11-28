@@ -10,8 +10,32 @@ export interface CrateEntry {
   region: Region;
   /** Judul track yang mau disorot (dicocokkan tanpa beda huruf besar/kecil). */
   featuredTrack?: string;
-  /** ID video YouTube resmi yang sudah dicek lewat oEmbed. */
-  youtubeId?: string;
+  /** MBID release (edisi) yang dipakai sebagai tracklist, menggantikan pilihan otomatis `pickPressing`. */
+  release?: string;
+  /** Judul edisi dari release MusicBrainz di atas (mis. "Hopes and Fears 20"), ditampilkan sebagai judul. */
+  edition?: string;
+}
+
+/** Satu preview lagu resmi (cuplikan ±30 detik) dari iTunes Search API. */
+export interface PreviewItem {
+  /** URL audio preview (AAC) di CDN Apple. */
+  url: string;
+  /** Judul lagu apa adanya di iTunes. */
+  title: string;
+  /** Judul lagu MusicBrainz yang dipasangkan saat kurasi (judul, atau urutan + durasi yang cocok). */
+  track?: string;
+  /** Halaman lagu di Apple Music, buat "Listen in full". */
+  listenUrl: string;
+}
+
+export interface AlbumPreviews {
+  /** ID koleksi (album) di iTunes. */
+  collectionId: number;
+  /** Halaman album di Apple Music. */
+  collectionUrl: string;
+  /** Storefront tempat album ini dicari (US, JP, ID). */
+  country: string;
+  items: PreviewItem[];
 }
 
 export interface ReleaseSummary {
@@ -32,7 +56,8 @@ export interface ReleaseSummary {
   /** Urutan di crate, dipakai buat sort default. */
   order: number;
   featuredTrack: string | null;
-  youtubeId: string | null;
+  /** Judul semua lagu (dari playlist yang dikurasi), buat pencarian judul lagu tanpa request tambahan. */
+  trackTitles: string[];
 }
 
 export interface Track {
@@ -41,9 +66,15 @@ export interface Track {
   number: string;
   /** Sisi piringan ("A", "B", …) kalau nomornya pakai huruf. */
   side: string | null;
+  /** Nomor disc kalau rilisannya lebih dari satu medium tanpa nomor sisi. */
+  disc: number | null;
   title: string;
   lengthMs: number | null;
   featured: boolean;
+  /** Preview resmi lagu ini (±30 detik, dari iTunes), `null` kalau nggak ada. */
+  previewUrl: string | null;
+  /** Halaman lagu di Apple Music buat dengar versi penuh. */
+  listenUrl: string | null;
 }
 
 export interface Pressing {
@@ -62,6 +93,8 @@ export interface ReleaseDetail extends ReleaseSummary {
   vinylPressings: number;
   tracks: Track[];
   totalMs: number | null;
+  /** Halaman album di Apple Music (buat "Listen in full"). */
+  albumUrl: string | null;
 }
 
 export type SortKey = 'crate' | 'title-asc' | 'title-desc' | 'artist-asc' | 'year-desc' | 'year-asc';
@@ -76,16 +109,3 @@ export interface CatalogParams {
   page: number;
 }
 
-export interface NoteInput {
-  rating: number;
-  text: string;
-}
-
-export interface SavedRelease {
-  id: string;
-  title: string;
-  artist: string;
-  year: number | null;
-  savedAt: string;
-  note: (NoteInput & { updatedAt: string }) | null;
-}

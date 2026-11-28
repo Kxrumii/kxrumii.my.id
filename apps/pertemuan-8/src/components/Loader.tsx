@@ -6,17 +6,17 @@ import { usePreload } from '../hooks/usePreload';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { bridge } from '../transition';
 import { stepDisplay } from '../utils/progress';
-import { ROW_RADIUS, STAGGER_MS } from '../utils/row';
+import { INTRO_TOTAL_MS } from '../hooks/useRowMotion';
 
-/** Durasi sleeve pindah dari tengah ke jajaran + jeda masuk terjauh (sama dengan CSS). */
-const HANDOFF_MS = 1000 + ROW_RADIUS * STAGGER_MS;
+/** Durasi jajaran meluncur masuk setelah loader (sama dengan engine). */
+const HANDOFF_MS = INTRO_TOTAL_MS;
 
 function statusFor(value: number, failed: boolean): string {
-  if (failed) return 'Gagal memuat';
-  if (value < 30) return 'Menyetem';
-  if (value < 70) return 'Menarik rilisan';
-  if (value < 100) return 'Menurunkan jarum';
-  return 'Memutar';
+  if (failed) return 'Failed to load';
+  if (value < 30) return 'Warming up';
+  if (value < 70) return 'Pulling records';
+  if (value < 100) return 'Dropping the needle';
+  return 'Playing';
 }
 
 /**
@@ -82,15 +82,15 @@ export function Loader() {
     <div
       className={`loader loader--${phase}`}
       role="progressbar"
-      aria-label="Memuat arsip musik"
+      aria-label="Loading the music archive"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={display}
     >
       <p className="loader__count" aria-hidden="true">{String(display).padStart(3, '0')}</p>
-      <p className="loader__edge loader__edge--left">Arsip Musik</p>
+      <p className="loader__edge loader__edge--left">Music Archive</p>
       <p className="loader__edge loader__edge--right" aria-hidden="true">{year}</p>
-      <p className="loader__caption">{crate.length} piringan · Barat, J-pop, Indonesia</p>
+      <p className="loader__caption">{crate.length} records · West, J-pop, Indonesia</p>
     </div>
   );
 }

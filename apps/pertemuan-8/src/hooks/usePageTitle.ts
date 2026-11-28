@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SUFFIX = 'Arsip Musik — Pertemuan 8';
+const SUFFIX = 'Music Archive';
 
 export function usePageTitle(title: string | null): void {
   useEffect(() => {

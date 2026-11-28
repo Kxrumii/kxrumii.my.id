@@ -1,59 +1,64 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
+import type { useRowMotion } from '../hooks/useRowMotion';
 import type { ReleaseSummary } from '../types';
-import { rowSlots } from '../utils/row';
 import { RecordSleeve } from './RecordSleeve';
 
 interface RecordRowProps {
   releases: readonly ReleaseSummary[];
-  focus: number;
-  hovered: number | null;
-  /** Selama loader: cuma sleeve fokus yang tampil, di tengah layar. */
-  intro: boolean;
-  onHover: (index: number | null) => void;
+  /** Sleeve fokus (indeks bulat terdekat dari posisi engine). */
+  active: number;
+  /** Sorotan hover sedang penuh. */
+  hovering: boolean;
+  motion: ReturnType<typeof useRowMotion>;
   onOpen: (index: number, source: Element) => void;
 }
 
 /**
- * Jajaran sleeve diagonal (CSS 3D). Hover/fokus menyorot satu sleeve dan
- * memunculkan piringannya; di layar sentuh, tap pertama menyorot dan tap
- * kedua membuka detail.
+ * Jajaran sleeve diagonal. Semua sleeve di-mount sekali (crate cuma 18), posisinya ditulis langsung oleh
+ * engine (`useRowMotion`), jadi nggak ada mount/decode gambar di tengah gerakan. Komponen ini cuma
+ * menangani pointer:
+ * - cuma sleeve fokus yang bisa di-hover dan dibuka;
+ * - klik sleeve lain = geser jajaran ke sleeve itu;
+ * - layar sentuh: tap pertama di fokus menyorot, tap kedua membuka.
  */
-export function RecordRow({ releases, focus, hovered, intro, onHover, onOpen }: RecordRowProps) {
+export function RecordRow({ releases, active, hovering, motion, onOpen }: RecordRowProps) {
   const pointerType = useRef('mouse');
+
   return (
-    <ul className={`row${intro ? ' is-intro' : ''}${hovered !== null ? ' has-hover' : ''}`}>
-      {rowSlots(releases.length, focus).map((slot) => {
-        const release = releases[slot.index];
-        const isHover = hovered === slot.index;
+    <ul className="row">
+      {releases.map((release, index) => {
+        const isFocus = index === active;
         return (
-          <li
-            key={release.id}
-            className={`row__item${slot.offset === 0 ? ' is-focus' : ''}${isHover ? ' is-hover' : ''}`}
-            style={{ '--offset': slot.offset, '--abs': slot.abs, '--dir': slot.dir, '--delay': `${slot.delay}ms`, zIndex: isHover ? 50 : 20 - slot.abs } as CSSProperties}
-          >
+          <li key={release.id} ref={motion.itemRef(index)} className={`row__item${isFocus ? ' is-focus' : ''}`}>
             <a
               href={`${import.meta.env.BASE_URL}catalog/${release.id}`}
               className="row__link"
-              aria-label={`${release.title} — ${release.artist}`}
+              tabIndex={isFocus ? 0 : -1}
+              aria-label={isFocus ? `Open ${release.title} by ${release.artist}` : `Move to ${release.title}`}
+              draggable={false}
               onPointerDown={(event) => {
                 pointerType.current = event.pointerType;
               }}
-              onPointerEnter={(event) => event.pointerType === 'mouse' && onHover(slot.index)}
-              onPointerLeave={(event) => event.pointerType === 'mouse' && onHover(null)}
-              onFocus={() => onHover(slot.index)}
-              onBlur={() => onHover(null)}
+              onPointerEnter={(event) => event.pointerType === 'mouse' && isFocus && motion.setHover(true)}
+              onPointerLeave={(event) => event.pointerType === 'mouse' && motion.setHover(false)}
+              onFocus={() => isFocus && motion.setHover(true)}
+              onBlur={() => motion.setHover(false)}
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
                 event.preventDefault();
-                // Layar sentuh: tap pertama cuma menyorot.
-                if (pointerType.current !== 'mouse' && !isHover) {
-                  onHover(slot.index);
+                if (motion.consumeDrag()) return;
+                if (!isFocus) {
+                  motion.goTo(index);
                   return;
                 }
-                onOpen(slot.index, event.currentTarget);
+                if (pointerType.current !== 'mouse' && !hovering) {
+                  motion.setHover(true);
+                  return;
+                }
+                onOpen(index, event.currentTarget);
               }}
             >
-              <RecordSleeve id={release.id} title={release.title} artist={release.artist} size={slot.abs <= 1 ? 500 : 250} active={isHover} />
+              <RecordSleeve id={release.id} title={release.title} artist={release.artist} size={500} />
             </a>
           </li>
         );

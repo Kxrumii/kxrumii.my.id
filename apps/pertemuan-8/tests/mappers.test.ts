@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { crate } from '../src/data/crate.ts';
+import { previews } from '../src/data/previews.ts';
 import {
   artistCreditText,
+  attachPreviews,
   latinArtistName,
+  matchKey,
+  titleCore,
   mapCrateSearch,
   mapReleaseDetail,
+  mapTracks,
   mapType,
   pickPressing,
   type MbRelease,
@@ -22,13 +27,22 @@ const NADIN = 'c01161c6-7c9e-4da0-8502-f03d3839f849';
 test('crate valid: ID unik, format MBID, WILDFLOWER pertama, 3 wilayah sama rata', () => {
   const perRegion = { west: 0, jp: 0, id: 0 };
   for (const entry of crate) perRegion[entry.region] += 1;
-  assert.deepEqual(perRegion, { west: 12, jp: 12, id: 12 });
+  assert.deepEqual(perRegion, { west: 6, jp: 6, id: 6 });
   const ids = crate.map((entry) => entry.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   assert.equal(crate[0].id, HMHAS);
   assert.equal(crate[0].featuredTrack, 'WILDFLOWER');
-  assert.ok(crate.length >= 25, 'minimal 3 halaman pagination');
+  // Urutan arsip per wilayah: Barat, lalu J-pop, lalu Indonesia.
+  assert.deepEqual(crate.map((entry) => entry.region), [...Array(6).fill('west'), ...Array(6).fill('jp'), ...Array(6).fill('id')]);
+  // Edisi yang dipatok selalu membawa MBID release + judul edisinya.
+  for (const entry of crate) {
+    if (entry.edition || entry.release) {
+      assert.ok(entry.edition && entry.release, `edisi tanpa pasangan di ${entry.id}`);
+      assert.match(entry.release, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    }
+  }
+  assert.ok(crate.length > 12, 'minimal 3 halaman pagination (6 per halaman)');
 });
 
 test('mapCrateSearch mengikuti urutan crate dan melewati ID yang hilang', () => {
@@ -74,7 +88,7 @@ test('pickPressing memilih vinyl official edisi biasa', () => {
 test('mapReleaseDetail: tracklist per sisi, WILDFLOWER disorot, durasi dari recording', () => {
   const group = fixture<MbReleaseGroup>('release-group.json');
   const release = fixture<MbRelease>('release.json');
-  const detail = mapReleaseDetail(group, release, crate[0], 0);
+  const detail = mapReleaseDetail(group, release, crate[0], 0, previews[crate[0].id]);
   assert.equal(detail.tracks.length, 10);
   assert.deepEqual([...new Set(detail.tracks.map((t) => t.side))], ['A', 'B']);
   const featured = detail.tracks.filter((t) => t.featured);
@@ -86,15 +100,73 @@ test('mapReleaseDetail: tracklist per sisi, WILDFLOWER disorot, durasi dari reco
   assert.ok(detail.pressing.label);
   assert.ok(detail.vinylPressings >= 5);
   assert.ok(detail.genres.includes('alternative pop'));
-  assert.equal(detail.youtubeId, 'l08Zw-RY__Q');
+  // Semua lagu HMHAS punya preview resmi (iTunes), WILDFLOWER termasuk.
+  assert.ok(detail.tracks.every((t) => t.previewUrl !== null && t.listenUrl !== null));
+  assert.match(detail.tracks.find((t) => t.featured)?.previewUrl ?? '', /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
+  assert.match(detail.albumUrl ?? '', /^https:\/\/music\.apple\.com\//);
+});
+
+test('mapReleaseDetail tanpa data preview: lagu tetap tampil, previewUrl null', () => {
+  const detail = mapReleaseDetail(fixture<MbReleaseGroup>('release-group.json'), fixture<MbRelease>('release.json'), crate[0], 0);
+  assert.ok(detail.tracks.length > 0 && detail.tracks.every((t) => t.previewUrl === null));
+  assert.equal(detail.albumUrl, null);
+});
+
+test('attachPreviews: hasil kurasi dulu, lalu judul longgar dan inti judul, tiap preview sekali', () => {
+  const item = (url: string, title: string, track?: string) => ({ url, title, track, listenUrl: `${url}#listen` });
+  const tracks = [{ title: '青春コンプレックス' }, { title: 'Evakuasi' }, { title: 'Come Together' }, { title: 'Jam Makan Siang' }, { title: 'Hilang' }];
+  const items = [
+    item('a', 'Seishun Complex', '青春コンプレックス'),
+    item('b', 'Hindia - Evakuasi'),
+    item('c', 'Come Together (Remastered 2009)'),
+    item('d', 'Jam Makan Siang (feat. Matter Mos)'),
+  ];
+  assert.deepEqual(attachPreviews(tracks, items).map((t) => t.previewUrl), ['a', 'b', 'c', 'd', null]);
+  assert.equal(attachPreviews(tracks, items)[0].listenUrl, 'a#listen');
+  assert.deepEqual(attachPreviews(tracks, undefined).map((t) => t.previewUrl), [null, null, null, null, null]);
+  // Dua lagu berjudul sama nggak boleh berebut satu preview.
+  assert.deepEqual(attachPreviews([{ title: 'Intro' }, { title: 'Intro' }], [item('e', 'Intro')]).map((t) => t.previewUrl), ['e', null]);
+});
+
+test('matchKey dan titleCore', () => {
+  assert.equal(matchKey('Untuk Apa/Untuk Apa?'), matchKey('Untuk Apa / Untuk Apa?'));
+  assert.equal(matchKey('L’AMOUR DE MA VIE'), matchKey("L'AMOUR DE MA VIE"));
+  assert.equal(matchKey('ＡＢＣ'), 'abc');
+  assert.equal(matchKey('Something (Remastered 2009)', true), 'something');
+  assert.equal(matchKey('(Intro)', true), 'intro');
+  assert.equal(titleCore('酸欠少女さユり『ミカヅキ』MV(フルver)'), 'ミカヅキ');
+  assert.equal(titleCore('King Gnu - 傘  OFFICIAL AUDIO'), '傘');
+  assert.equal(titleCore('Hindia ft. Natasha Udu - Mata Air (Official Lyric Video)'), 'Mata Air');
 });
 
 test('helper kecil', () => {
   assert.equal(artistCreditText([{ name: 'A', joinphrase: ' & ' }, { name: 'B' }]), 'A & B');
-  assert.equal(artistCreditText(undefined), 'Artis tidak diketahui');
+  assert.equal(artistCreditText(undefined), 'Unknown artist');
   assert.equal(mapType('EP'), 'ep');
   const kessoku = [{ name: '結束バンド', artist: { aliases: [{ name: '結束バンド', locale: 'ja' }, { name: 'kessoku band', locale: 'en' }] } }];
   assert.equal(latinArtistName(kessoku), 'kessoku band');
   assert.equal(latinArtistName([{ name: 'Billie Eilish' }]), null);
   assert.equal(mapType(null), 'other');
+});
+
+test('judul edisi menggantikan judul release-group', () => {
+  const search = fixture<MbSearchResponse>('crate-search.json');
+  const [hmhas] = mapCrateSearch(search, [{ id: HMHAS, region: 'west', release: '00000000-0000-0000-0000-000000000000', edition: 'HMHAS (Edisi Uji)' }]);
+  assert.equal(hmhas.title, 'HMHAS (Edisi Uji)');
+});
+
+test('mapTracks: rilisan multi-disc tanpa huruf sisi diberi nomor "disc.lagu" yang unik', () => {
+  const release: MbRelease = {
+    id: 'r',
+    media: [
+      { format: 'Digital Media', tracks: [{ id: 'a', number: '1', title: 'Somewhere Only We Know' }, { id: 'b', number: '2', title: 'This Is the Last Time' }] },
+      { format: 'Digital Media', tracks: [{ id: 'c', number: '1', title: 'Snowed Under' }] },
+    ],
+  };
+  const tracks = mapTracks(release, null);
+  assert.deepEqual(tracks.map((t) => t.number), ['1.1', '1.2', '2.1']);
+  assert.deepEqual(tracks.map((t) => t.disc), [1, 1, 2]);
+  // Vinyl satu set dengan huruf sisi tetap pakai nomor aslinya.
+  const vinyl = mapTracks({ id: 'v', media: [{ tracks: [{ id: 'x', number: 'A1', title: 'X' }] }, { tracks: [{ id: 'y', number: 'C1', title: 'Y' }] }] }, null);
+  assert.deepEqual(vinyl.map((t) => [t.number, t.side, t.disc]), [['A1', 'A', null], ['C1', 'C', null]]);
 });

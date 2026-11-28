@@ -1,28 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter+Tight:wght@400;500;600&family=Noto+Serif+JP:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,50;1,9..144,300..600,50&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+JP:wght@400;600&display=swap');
+
+/* Warna halaman detail ikut cover album; didaftarkan supaya perubahan warnanya bisa ditransisikan. */
+@property --page-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0d0c0a;
+}
+
+@property --page-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #171512;
+}
+
+@property --page-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9a35b;
+}
 
 /* ── Token ─────────────────────────────────────────────── */
 :root {
-  --bg: #ecebe7;
-  --ink: #111110;
-  --muted: #6f6e69;
-  --faint: #a19f99;
-  --line: #111110;
-  --line-soft: rgba(17, 17, 16, 0.16);
-  --danger: #a32118;
-  --serif: 'Cormorant Garamond', 'Noto Serif JP', 'Hiragino Mincho ProN', Georgia, serif;
-  --sans: 'Inter Tight', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  /* Gelap hangat seperti ruang dengar, teks krem seperti kertas sampul lama. */
+  --bg: #0d0c0a;
+  --bg-raised: #171512;
+  --ink: #e9e2d3;
+  --muted: #9b9384;
+  --faint: #5f594f;
+  --line: rgba(233, 226, 211, 0.85);
+  --line-soft: rgba(233, 226, 211, 0.14);
+  --accent: #d9a35b;
+  --danger: #e0715f;
+  --serif: 'Fraunces', 'Noto Serif JP', 'Hiragino Mincho ProN', Georgia, serif;
+  --sans: 'IBM Plex Sans', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --edge: 16px;
   --nav-h: 56px;
   /* Sisi sleeve di jajaran Archive. */
-  --sleeve: min(42vh, 27vw, 400px);
+  --sleeve: min(38vh, 25vw, 380px);
 
   font-family: var(--sans);
   color: var(--ink);
   background: var(--bg);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  color-scheme: dark;
+  transition: --page-bg 0.9s ease, --page-surface 0.9s ease, --page-accent 0.9s ease;
 }
 
 *,
@@ -37,7 +61,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100svh;
-  background: var(--bg);
+  background: var(--page-bg);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -83,13 +107,19 @@ img {
 .label {
   margin: 0;
   color: var(--ink);
-  font: 700 10px/1.3 var(--serif);
-  letter-spacing: 0.2em;
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .muted {
   color: var(--muted);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
 .text-link {
@@ -197,8 +227,8 @@ img {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0 0.8 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ── Nav ───────────────────────────────────────────────── */
@@ -333,7 +363,8 @@ img {
   opacity: 0.7;
 }
 
-/* Sleeve + vinyl: piringan cuma bergeser keluar (tanpa berputar). */
+/* Sleeve + vinyl. Lapisan dipisah supaya geser, putar, dan redup masing-masing cuma
+   mengubah satu transform/opacity di compositor. */
 .record {
   position: relative;
   aspect-ratio: 1;
@@ -342,36 +373,69 @@ img {
 .record__sleeve {
   position: relative;
   z-index: 1;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 50px -20px rgba(0, 0, 0, 0.9);
 }
 
 .record__vinyl {
   position: absolute;
   inset: 2.5%;
+  will-change: transform;
+}
+
+.record__disc {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--bg) 0 1.6%, transparent 1.8%),
-    radial-gradient(circle, transparent 0 33.5%, rgba(255, 255, 255, 0.12) 34%, transparent 34.6%),
-    conic-gradient(from 200deg, transparent 0 10%, rgba(255, 255, 255, 0.1) 14%, transparent 20% 58%, rgba(255, 255, 255, 0.07) 62%, transparent 68%),
-    repeating-radial-gradient(circle, #111 0 1px, #1b1b1b 1px 2.5px, #0e0e0e 2.5px 3.5px);
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
-  transition: transform 0.55s var(--ease);
+    radial-gradient(circle, transparent 0 33.6%, rgba(255, 255, 255, 0.1) 34%, transparent 34.6%),
+    repeating-radial-gradient(circle, #121110 0 1px, #1c1a18 1px 2.4px, #0c0b0a 2.4px 3.4px);
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* Piringan cuma berputar saat sorotan hover, jadi layer GPU-nya dibuat saat itu saja (bukan tiap fokus
+   berganti di tengah scroll, yang memicu raster ulang). */
+.archive.is-hover .row__item.is-focus .record__disc {
+  will-change: transform;
 }
 
 .record__label {
   position: absolute;
   inset: 33%;
   border-radius: 50%;
-  background: #333 center / cover no-repeat;
+  background: #2a2723 center / cover no-repeat;
   /* Lubang tengah. */
   mask: radial-gradient(circle, transparent 0 5%, #000 5.5%);
 }
 
-.record:hover .record__vinyl,
-.record.is-active .record__vinyl,
+/* Pantulan cahaya di alur: diam walau piringan berputar, seperti lampu ruangan. */
+.record__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, transparent 0 9%, rgba(255, 255, 255, 0.11) 13%, transparent 19% 57%, rgba(255, 255, 255, 0.08) 62%, transparent 68%);
+  mask: radial-gradient(circle, transparent 0 33.5%, #000 34%);
+  pointer-events: none;
+}
+
+.record__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #050504;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
 .record.is-out .record__vinyl,
-a:focus-visible .record .record__vinyl {
+.record.is-hover-out:hover .record__vinyl,
+a:focus-visible .record.is-hover-out .record__vinyl {
   transform: translateX(46%);
+}
+
+.record.is-out .record__vinyl,
+.record.is-hover-out .record__vinyl {
+  transition: transform 0.7s var(--ease);
 }
 
 /* ── Archive (jajaran piringan) ─────────────────────────── */
@@ -389,137 +453,229 @@ a:focus-visible .record .record__vinyl {
 }
 
 .archive__stage {
+  /* Titik fokus jajaran; engine membacanya juga. */
+  --ax: 0.42;
+  --ay: 0.57;
   position: absolute;
   inset: 0;
   z-index: 1;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .archive__stage:active {
   cursor: grabbing;
 }
 
-/* Kartu info kiri atas. */
+/* Kiri atas: cuma judul album, artis sebagai subjudul. */
 .info-card {
   position: absolute;
-  top: 10px;
+  top: calc(var(--nav-h) + 8px);
   left: var(--edge);
   z-index: 2;
-  width: min(300px, calc(100vw - 2 * var(--edge)));
+  display: grid;
+  width: min(460px, calc(100vw - 2 * var(--edge)));
+  pointer-events: none;
+}
+
+.info-card__entry {
+  grid-area: 1 / 1;
+  animation: title-in 0.7s var(--ease) backwards;
+}
+
+.info-card__entry.is-leaving {
+  animation: title-out 0.45s var(--ease) both;
 }
 
 .info-card__title {
-  margin: 0 0 2px;
-  font: 500 clamp(28px, 2.6vw, 36px) / 0.95 var(--serif);
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  margin: 0;
+  font: 400 clamp(34px, 3.6vw, 56px) / 0.98 var(--serif);
+  font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
-  animation: rise 0.7s var(--ease);
 }
 
-.info-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 12px;
+.info-card__artist {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: italic 300 clamp(17px, 1.4vw, 21px) / 1.2 var(--serif);
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+.info-card__latin {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 
-.archive__index {
-  font: 400 13px/1.4 var(--sans);
-  font-variant-numeric: tabular-nums;
+@keyframes title-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-10px); }
 }
 
 .archive__controls {
   position: absolute;
   right: var(--edge);
   bottom: 18px;
+  left: var(--edge);
   z-index: 2;
   display: flex;
-  gap: 18px;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 20px;
 }
 
 .archive__hint {
+  margin-right: auto;
   color: var(--muted);
-  font: 400 13px/1.4 var(--sans);
+  font-size: 11px;
+  text-transform: uppercase;
 }
 
-/* Jajaran diagonal (CSS 3D): naik ke kanan, kemiringan seragam. */
+.archive__index {
+  font-size: 12px;
+}
+
+/* Jajaran diagonal. Kontainer sengaja datar (tanpa preserve-3d): tiap sleeve punya perspektif sendiri,
+   jadi bidang 3D-nya nggak pernah saling memotong; urutan tumpuk murni dari z-index yang ditulis engine. */
 .row {
   position: absolute;
   inset: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  perspective: 1600px;
 }
 
 .row__item {
-  --size: var(--sleeve);
-  --step: calc(var(--size) * 1.18);
   position: absolute;
-  top: 55%;
-  left: 47%;
-  width: var(--size);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  transform-style: preserve-3d;
-  transform:
-    translate3d(calc(var(--offset) * var(--step) * 0.934), calc(var(--offset) * var(--step) * -0.358), calc(var(--abs) * -60px))
-    rotateX(14deg)
-    rotateY(-22deg)
-    rotateZ(-3deg);
-  transition: transform 0.9s var(--ease), opacity 0.45s ease;
+  top: calc(var(--ay, 0.57) * 100%);
+  left: calc(var(--ax, 0.42) * 100%);
+  width: var(--sleeve);
+  margin: calc(var(--sleeve) / -2) 0 0 calc(var(--sleeve) / -2);
   will-change: transform;
 }
 
 .row__link {
   display: block;
   outline: none;
-  transition: transform 0.45s var(--ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Highlight: yang di-hover maju sedikit, sisanya meredup. */
-.row.has-hover .row__item:not(.is-hover) {
-  opacity: 0.45;
+.row__item:not(.is-focus) .row__link {
+  cursor: pointer;
 }
 
-.row__item.is-hover .row__link {
-  transform: translateZ(70px);
+/* Urutan tumpuk statis (sleeve nggak pernah overlap). Cuma saat sorotan hover, sleeve fokus naik di atas veil. */
+.archive.is-hover .row__item.is-focus {
+  z-index: 100;
 }
 
 .row__link:focus-visible .record__sleeve {
   outline: 1.5px solid var(--ink);
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
-/* Intro (selama loader): cuma sleeve fokus di tengah layar; yang lain menunggu di diagonal. */
-.row.is-intro .row__item {
+/* Sorotan hover: seluruh stage meredup di belakang sleeve fokus (z-index 100). */
+.archive__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  background: #050504;
   opacity: 0;
-  transform:
-    translate3d(calc(var(--offset) * var(--step) * 1.6), calc(var(--offset) * var(--step) * -0.6), -200px)
-    rotateX(14deg)
-    rotateY(-22deg)
-    rotateZ(-3deg);
+  pointer-events: none;
+  will-change: opacity;
 }
 
-.row.is-intro .row__item.is-focus {
+/* Teks di sekeliling piringan fokus. Satuan posisinya ukuran sleeve. */
+.notes {
+  position: absolute;
+  top: calc(var(--ay, 0.57) * 100%);
+  left: calc(var(--ax, 0.42) * 100%);
+  z-index: 101;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.notes__item {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.35s ease, transform 0.6s var(--ease);
+}
+
+.notes.is-visible .notes__item {
   opacity: 1;
-  transform: translate3d(calc(50vw - 47vw), calc(50vh - 55vh), 0) scale(0.85);
+  transform: none;
+  transition-delay: calc(var(--i) * 70ms + 120ms);
 }
 
-/* Saat loader dilepas, sleeve masuk bergantian dari yang terdekat. */
-.row:not(.is-intro) .row__item {
-  transition-delay: var(--delay), var(--delay);
+.notes__item--number {
+  right: calc(var(--sleeve) * 0.62);
+  bottom: calc(var(--sleeve) * 0.12);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: 11px;
+  text-align: right;
 }
 
-.row.has-hover .row__item {
-  transition-delay: 0s;
+.notes__year {
+  font: 300 clamp(44px, 5vw, 72px) / 0.9 var(--serif);
+  font-variation-settings: 'opsz' 144, 'SOFT' 50;
+}
+
+.notes__item--format {
+  right: calc(var(--sleeve) * 0.62);
+  top: calc(var(--sleeve) * -0.02);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.notes__item--side {
+  left: calc(var(--sleeve) * 1.2);
+  top: calc(var(--sleeve) * 0.02);
+  width: min(240px, 18vw);
+  white-space: normal;
+}
+
+.notes__tags {
+  margin: 0 0 10px;
+  font: italic 300 18px/1.25 var(--serif);
+  text-transform: lowercase;
+}
+
+.notes__featured {
+  margin: 0;
+  font: 400 15px/1.3 var(--serif);
+}
+
+.notes__featured .mono {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.notes__item--open {
+  left: calc(var(--sleeve) * -0.5);
+  top: calc(var(--sleeve) * 0.62);
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
 }
 
 /* ── Halaman umum ──────────────────────────────────────── */
@@ -534,11 +690,11 @@ a:focus-visible .record .record__vinyl {
 .page-title {
   width: 100%;
   margin: 0;
-  padding-bottom: 6px;
   border-bottom: 1px solid var(--line);
-  font: 500 clamp(64px, 11vw, 168px) / 0.82 var(--serif);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  padding-bottom: 0.14em;
+  font: 300 clamp(64px, 11vw, 168px) / 0.9 var(--serif);
+  font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  letter-spacing: -0.03em;
 }
 
 .page-lede {
@@ -562,7 +718,7 @@ a:focus-visible .record .record__vinyl {
   margin: 0 0 22px;
   padding: 0;
   list-style: none;
-  font: 700 10px var(--serif);
+  font: 500 10px var(--mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -601,8 +757,9 @@ a:focus-visible .record .record__vinyl {
 
 .meta-list__item dt {
   flex: none;
-  font: 700 9.5px/1.3 var(--serif);
-  letter-spacing: 0.2em;
+  color: var(--muted);
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -676,7 +833,7 @@ a:focus-visible .record .record__vinyl {
   display: grid;
   grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(120px, 1fr));
   gap: 0 18px;
-  align-items: end;
+  align-items: start;
   padding-bottom: 14px;
 }
 
@@ -749,7 +906,7 @@ a:focus-visible .record .record__vinyl {
   gap: 12px;
   padding: 6px 0;
   border-top: 1px solid var(--line);
-  font: 700 9.5px var(--serif);
+  font: 500 10px var(--mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -784,7 +941,7 @@ a:focus-visible .record .record__vinyl {
 
 .release-row__index,
 .release-row__meta {
-  font: 700 9.5px var(--serif);
+  font: 500 10px var(--mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -823,6 +980,16 @@ a:focus-visible .record .record__vinyl {
 
 .release-row__link:hover .release-row__art {
   filter: none;
+}
+
+.release-row__track {
+  display: block;
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
 .release-row__link:hover .release-row__title {
@@ -868,358 +1035,606 @@ a:focus-visible .record .record__vinyl {
   text-underline-offset: 5px;
 }
 
-/* ── Detail ────────────────────────────────────────────── */
-.detail__head {
+/* ── Detail: turntable + liner notes ───────────────────── */
+/* Deck + liner notes dibungkus sendiri, jadi turntable yang sticky berhenti sebelum "album berikutnya". */
+.player-page__main {
   display: grid;
-  gap: 6px;
-  text-align: center;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: start;
 }
 
-.detail__title {
+.player-page__deck {
+  position: sticky;
+  top: calc(var(--nav-h) + 20px);
+  display: grid;
+  gap: 26px;
+}
+
+.player-page__notes {
+  display: grid;
+  gap: 34px;
+  min-width: 0;
+}
+
+/* Turntable */
+.turntable {
+  position: relative;
+  padding: 9% 0 0 11%;
+}
+
+.turntable__sleeve {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46%;
+  transform: rotate(-6deg);
+  box-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.95);
+}
+
+.turntable__plinth {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1.18;
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%),
+    var(--page-surface);
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.turntable__platter {
+  position: absolute;
+  top: 50%;
+  left: 5.5%;
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2825 0 60%, #1a1917 61% 100%);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.9), inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+  transform: translateY(-50%);
+}
+
+.turntable__record {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.turntable__record:active {
+  cursor: grabbing;
+}
+
+.turntable__record:focus-visible {
+  outline: 1.5px solid var(--page-accent);
+  outline-offset: 6px;
+}
+
+.turntable__disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 33.6%, rgba(255, 255, 255, 0.1) 34%, transparent 34.6%),
+    radial-gradient(circle, transparent 0 96%, rgba(255, 255, 255, 0.08) 97%, transparent 98%),
+    repeating-radial-gradient(circle, #121110 0 1px, #1d1b19 1px 2.6px, #0b0a09 2.6px 3.6px);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.9);
+  will-change: transform;
+}
+
+.turntable__label {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: #2a2723 center / cover no-repeat;
+  mask: radial-gradient(circle, transparent 0 5%, #000 5.5%);
+}
+
+.turntable__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, transparent 0 8%, rgba(255, 255, 255, 0.12) 13%, transparent 19% 56%, rgba(255, 255, 255, 0.09) 62%, transparent 68%);
+  mask: radial-gradient(circle, transparent 0 33.5%, #000 34%);
+  pointer-events: none;
+}
+
+.turntable__spindle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9e2d3, #77716a);
+  transform: translate(-50%, -50%);
+}
+
+.turntable__scrub {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.turntable__arm {
+  position: absolute;
+  top: 0.5%;
+  right: 5%;
+  z-index: 2;
+  width: 14%;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: 120 / 520;
+  transform-origin: 50% 10.8%;
+  transform: rotate(var(--arm, -6deg));
+  transition: transform 1.3s var(--ease), filter 0.5s ease;
+  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.55));
+  cursor: pointer;
+}
+
+/* Jarum terangkat (pause): bayangan menjauh, seolah tonearm naik sedikit. */
+.turntable__arm.is-lifted {
+  filter: drop-shadow(0 20px 14px rgba(0, 0, 0, 0.45));
+}
+
+.turntable__arm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.turntable__arm-base {
+  fill: #23211e;
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.turntable__arm-pivot {
+  fill: #a39b8e;
+}
+
+.turntable__arm-rod {
+  fill: none;
+  stroke: #cfc8bb;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.turntable__arm-head {
+  fill: #2c2a27;
+  stroke: #cfc8bb;
+  stroke-width: 3;
+}
+
+.turntable__speed {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.turntable__led {
+  position: absolute;
+  right: 6%;
+  bottom: 13%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3a2b20;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.turntable.is-playing .turntable__led {
+  background: var(--page-accent);
+  box-shadow: 0 0 10px var(--page-accent);
+}
+
+/* Transport */
+.transport {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'now buttons'
+    'bar bar'
+    'time time';
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.transport__now {
+  grid-area: now;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
   margin: 0;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--line);
-  font: 500 clamp(52px, 8.5vw, 132px) / 0.86 var(--serif);
-  letter-spacing: -0.015em;
+}
+
+.transport__now .mono {
+  color: var(--page-accent);
+  font-size: 11px;
   text-transform: uppercase;
+}
+
+.transport__now strong {
+  overflow: hidden;
+  font: 400 22px/1.15 var(--serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transport__buttons {
+  grid-area: buttons;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transport__button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, opacity 0.25s, transform 0.25s var(--ease);
+}
+
+.transport__button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.transport__button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.transport__button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.transport__button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.transport__button--main {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  background: var(--page-accent);
+  color: var(--page-bg);
+}
+
+.transport__button--main svg {
+  width: 24px;
+  height: 24px;
+}
+
+.transport__bar {
+  grid-area: bar;
+  position: relative;
+  height: 16px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.transport__bar::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line-soft);
+}
+
+.transport__fill {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--page-accent);
+  transform: scaleX(var(--fraction, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.3s linear;
+}
+
+.transport__time {
+  grid-area: time;
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.transport__time span {
+  margin: 0 4px;
+  opacity: 0.5;
+}
+
+.transport__time .transport__badge {
+  margin-left: 14px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 99px;
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+.transport__full {
+  margin-left: 14px;
+  font-size: 12px;
+}
+
+.transport__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* Liner notes */
+.liner {
+  display: grid;
+  gap: 10px;
+}
+
+.liner__no {
+  margin: 0;
+  color: var(--page-accent);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.liner__title {
+  margin: 0;
+  font: 400 clamp(40px, 5.4vw, 86px) / 0.95 var(--serif);
+  font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-.detail__credits {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 4px 6px;
-  margin: 2px 0 10px;
-  font: 400 14px var(--sans);
+.liner__artist {
+  margin: 0;
+  font: italic 300 clamp(20px, 2vw, 28px) / 1.2 var(--serif);
 }
 
-.detail__credits .label {
-  margin-left: 12px;
-  font-size: 9px;
-}
-
-.detail__credits .label:first-child {
-  margin-left: 0;
-}
-
-.meta-list--rows {
-  text-align: left;
-}
-
-.detail__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin: 30px 0;
-  padding: 30px 0;
-}
-
-.detail__record {
-  width: min(50vh, 460px, 64vw);
-  margin-right: min(20vh, 180px, 26vw);
-}
-
-.plus {
-  position: absolute;
-  width: 13px;
-  height: 13px;
-}
-
-.plus::before,
-.plus::after {
-  content: '';
-  position: absolute;
-  background: var(--ink);
-}
-
-.plus::before {
-  top: 5.5px;
-  left: 0;
-  width: 13px;
-  height: 2px;
-}
-
-.plus::after {
-  top: 0;
-  left: 5.5px;
-  width: 2px;
-  height: 13px;
-}
-
-.plus--tl { top: 0; left: 0; }
-.plus--tr { top: 0; right: 0; }
-.plus--bl { bottom: 0; left: 0; }
-.plus--br { bottom: 0; right: 0; }
-
-.detail__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 96px;
-}
-
-.detail__tracks,
-.detail__note {
-  max-width: 920px;
-  margin: 0 auto 72px;
-}
-
-.detail__source {
-  margin: 14px 0 0;
+.liner__artist .mono {
+  margin-left: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+  font-style: normal;
 }
 
+.meta-list--liner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+}
+
+.meta-list--liner .meta-list__item:last-child {
+  border-bottom: 0;
+}
+
+.meta-list--liner .meta-list__item {
+  border-top-color: var(--line-soft);
+}
+
+.liner__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.liner__heading p {
+  margin: 0;
+  font-size: 11px;
+}
+
+.liner__source {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Tracklist */
 .tracklist {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 22px 36px;
+  gap: 26px;
 }
 
 .tracklist ol {
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-soft);
 }
 
 .tracklist li {
-  display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: baseline;
-  padding: 7px 0 6px;
   border-bottom: 1px solid var(--line-soft);
 }
 
-.tracklist__no {
-  font: 700 9.5px var(--serif);
-  letter-spacing: 0.2em;
+.tracklist__row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 10px 6px 9px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, padding 0.45s var(--ease);
 }
 
-.tracklist__time {
-  font: 400 13px var(--sans);
-  font-variant-numeric: tabular-nums;
+.tracklist__row:hover:not(:disabled) {
+  padding-left: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.tracklist__row:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.tracklist__no {
+  position: relative;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .tracklist__title {
-  font: 400 15px var(--sans);
+  font: 400 16px/1.3 var(--sans);
 }
 
 .tracklist__title em {
   margin-left: 10px;
-  font: 700 9px var(--serif);
+  color: var(--page-accent);
+  font-size: 10px;
   font-style: normal;
-  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
-.tracklist li.is-featured {
-  border-bottom-color: var(--line);
+.tracklist__time {
+  color: var(--muted);
+  font-size: 12px;
 }
 
-.tracklist li.is-featured .tracklist__title {
-  font: italic 500 22px/1 var(--serif);
+.tracklist li.is-blocked .tracklist__row {
+  color: var(--faint);
 }
 
-/* Ajakan ke rilisan berikutnya. */
-.next-release {
+.tracklist li.is-current .tracklist__row {
+  color: var(--page-accent);
+}
+
+.tracklist li.is-current .tracklist__title {
+  font: italic 400 20px/1.2 var(--serif);
+}
+
+/* Equalizer kecil di lagu yang sedang diputar (cuma 3 batang, cuma di satu baris). */
+.tracklist__eq {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: none;
+  gap: 2px;
+  align-items: flex-end;
+  height: 11px;
+  transform: translateY(-50%);
+}
+
+.tracklist__eq i {
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: 50% 100%;
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+
+.tracklist__eq i:nth-child(2) { animation-delay: -0.3s; }
+.tracklist__eq i:nth-child(3) { animation-delay: -0.6s; }
+
+.tracklist li.is-playing .tracklist__eq {
+  display: flex;
+}
+
+.tracklist li.is-playing .tracklist__num {
+  visibility: hidden;
+}
+
+@keyframes eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+
+/* Album berikutnya + ring "terus scroll". */
+.next-record {
+  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 18px;
+  margin-top: 64px;
   padding: 56px 0 24px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-soft);
+}
+
+.next-record__link {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
   text-align: center;
 }
 
-.next-release__title {
-  font: 500 clamp(52px, 8vw, 120px) / 0.88 var(--serif);
-  text-transform: uppercase;
-}
-
-.next-release__artist {
-  font: 400 15px var(--sans);
-}
-
-.next-release:hover .next-release__title {
-  font-style: italic;
-}
-
-.next-release__record {
-  width: min(34vh, 320px, 58vw);
-  margin: 28px min(14vh, 130px, 24vw) 0 0;
-}
-
-/* ── Form ──────────────────────────────────────────────── */
-.note-form {
-  display: grid;
-  gap: 18px;
-  margin-top: 14px;
-}
-
-.note-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.stars {
-  display: flex;
-  gap: 2px;
-  margin-top: 6px;
-}
-
-.stars label {
+.next-record__ring {
   position: relative;
-  color: var(--faint);
-  font-size: 28px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 0.15s, transform 0.15s;
+  display: grid;
+  width: 168px;
+  aspect-ratio: 1;
+  place-items: center;
 }
 
-.stars label.is-on {
-  color: var(--ink);
-}
-
-.stars label:hover {
-  transform: translateY(-2px);
-}
-
-.stars input {
+.next-record__ring svg {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  cursor: pointer;
+  transform: rotate(-90deg);
 }
 
-.stars label:focus-within {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 2px;
+.next-record__ring circle {
+  fill: none;
+  stroke-width: 1.5;
 }
 
-.note-form__field {
-  display: grid;
-  gap: 6px;
+.next-record__track {
+  stroke: var(--line-soft);
 }
 
-.note-form textarea {
-  width: 100%;
-  min-height: 110px;
-  padding: 10px 2px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  font: italic 400 21px/1.35 var(--serif);
-  resize: vertical;
+.next-record__fill {
+  stroke: var(--page-accent);
+  stroke-dasharray: var(--ring);
+  stroke-dashoffset: calc(var(--ring) * (1 - var(--progress, 0)));
 }
 
-.note-form textarea:focus {
-  outline: none;
-  border-bottom-width: 2px;
+.next-record__sleeve {
+  width: 52%;
 }
 
-.note-form textarea[aria-invalid='true'] {
-  border-bottom-color: var(--danger);
-}
-
-.field-help,
-.field-error,
-.field-success {
-  margin: 0;
-  font: 400 12px var(--sans);
-}
-
-.field-help {
-  color: var(--muted);
-}
-
-.field-help.is-over,
-.field-error {
-  color: var(--danger);
-}
-
-.note-form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-}
-
-/* ── Koleksi ───────────────────────────────────────────── */
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 36px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.collection-card {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-}
-
-.collection-card__link {
+.next-record__meta {
   display: grid;
   gap: 4px;
 }
 
-.collection-card__link .sleeve-art {
-  margin-bottom: 8px;
+.next-record__meta .mono {
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.collection-card__title {
-  font: 500 26px/0.95 var(--serif);
-  text-transform: uppercase;
+.next-record__title {
+  font: 400 clamp(28px, 3vw, 44px) / 1 var(--serif);
 }
 
-.collection-card__artist {
-  font: 400 14px var(--sans);
-}
-
-.collection-card__note {
-  margin: 0;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  font: italic 400 19px/1.3 var(--serif);
-}
-
-.collection-card__note p {
-  margin: 0;
-}
-
-.stars-static {
-  margin-bottom: 4px !important;
-  font: normal 400 14px var(--sans);
-  letter-spacing: 2px;
-}
-
-.stars-static span {
-  color: var(--faint);
-}
-
-.collection-card__add {
-  font: 400 13px var(--sans);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.collection-card__foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font: 700 9px var(--serif);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.next-record__artist {
+  font: italic 300 18px var(--serif);
 }
 
 .link-button {
@@ -1227,60 +1642,21 @@ a:focus-visible .record .record__vinyl {
   border: 0;
   background: none;
   color: var(--ink);
-  font: 400 12px var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
+  font: 400 12px var(--mono);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
 
-/* ── Lightbox ──────────────────────────────────────────── */
-.lightbox {
-  width: min(1120px, 94vw);
-  max-width: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #f2f1ed;
+.search__error {
+  min-height: 1.4em;
+  margin: 2px 0 0;
+  color: var(--danger);
+  font: 400 12px var(--mono);
 }
 
-.lightbox::backdrop {
-  background: rgba(10, 10, 9, 0.94);
-}
-
-.lightbox__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.lightbox__top .label,
-.lightbox .text-link {
-  color: #f2f1ed;
-}
-
-.lightbox__frame {
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-
-.lightbox__frame iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.lightbox__note {
-  margin: 10px 0 0;
-  font: 400 12px var(--sans);
-  opacity: 0.7;
-}
-
-.lightbox__note a {
-  text-decoration: underline;
+.search input[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
 }
 
 .notfound {
@@ -1400,6 +1776,18 @@ a:focus-visible .record .record__vinyl {
 
 /* ── Responsif ─────────────────────────────────────────── */
 @media (max-width: 960px) {
+  .player-page__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player-page__deck {
+    position: relative;
+    top: 0;
+    max-width: 620px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
   .controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 18px;
@@ -1472,9 +1860,14 @@ a:focus-visible .record .record__vinyl {
     font-size: 30px;
   }
 
-  .row__item {
-    top: 38%;
-    left: 46%;
+  .archive__stage {
+    --ax: 0.34;
+    --ay: 0.44;
+  }
+
+  .notes__item--side,
+  .notes__item--format {
+    display: none;
   }
 
   .archive__hint {
@@ -1506,19 +1899,25 @@ a:focus-visible .record .record__vinyl {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tracklist__eq i,
   .site-nav__spin,
   .skeleton-list li,
-  .info-card__title,
+  .info-card__entry,
   .route,
   .app-shell[data-loader='handoff'] .app-main,
   .app-shell[data-loader='handoff'] .app-footer {
     animation: none;
   }
 
-  .row__item,
-  .row__link,
+  .notes__item,
   .record__vinyl,
+  .turntable__arm,
+  .transport__fill,
   .release-row__title {
+    transition: none !important;
+  }
+
+  :root {
     transition: none;
   }
 }

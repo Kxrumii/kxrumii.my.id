@@ -13,7 +13,7 @@ export function padIndex(index: number, total: number): string {
   return String(index).padStart(width, '0');
 }
 
-const TYPE_LABEL = { album: 'Album', ep: 'EP', single: 'Single', other: 'Rilisan' } as const;
+const TYPE_LABEL = { album: 'Album', ep: 'EP', single: 'Single', other: 'Release' } as const;
 
 export function typeLabel(type: keyof typeof TYPE_LABEL): string {
   return TYPE_LABEL[type];

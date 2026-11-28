@@ -2,7 +2,7 @@
  * Ubah respons MusicBrainz jadi tipe aplikasi. Sengaja murni (tanpa fetch)
  * supaya bisa dites pakai fixture JSON asli.
  */
-import type { CrateEntry, Pressing, ReleaseDetail, ReleaseSummary, ReleaseType, Track } from '../types';
+import type { AlbumPreviews, CrateEntry, PreviewItem, Pressing, ReleaseDetail, ReleaseSummary, ReleaseType, Track } from '../types';
 
 const LATIN = /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u;
 
@@ -64,7 +64,7 @@ export interface MbSearchResponse {
 }
 
 export function artistCreditText(credits: MbArtistCredit[] | undefined): string {
-  if (!credits || credits.length === 0) return 'Artis tidak diketahui';
+  if (!credits || credits.length === 0) return 'Unknown artist';
   return credits.map((credit) => credit.name + (credit.joinphrase ?? '')).join('').trim();
 }
 
@@ -125,7 +125,7 @@ function summaryFrom(group: MbReleaseGroup, entry: CrateEntry | undefined, order
   const date = group['first-release-date'] || null;
   return {
     id: group.id,
-    title: group.title,
+    title: entry?.edition ?? group.title,
     artist: artistCreditText(group['artist-credit']),
     date,
     year: yearOf(date),
@@ -136,7 +136,7 @@ function summaryFrom(group: MbReleaseGroup, entry: CrateEntry | undefined, order
     aliases: artistAliases(group['artist-credit']),
     order,
     featuredTrack: entry?.featuredTrack ?? null,
-    youtubeId: entry?.youtubeId ?? null,
+    trackTitles: entry?.featuredTrack ? [entry.featuredTrack] : [],
   };
 }
 
@@ -188,19 +188,95 @@ export function countVinylPressings(releases: readonly MbRelease[]): number {
 const normalizeTitle = (value: string) =>
   value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[’']/g, "'").trim().toLowerCase();
 
+/**
+ * Kunci pencocokan judul lagu antar-sumber (MusicBrainz vs iTunes): lebar
+ * karakter disamakan, tanda baca dan spasi diratakan. `loose` juga membuang
+ * isi kurung dan akhiran "- Remastered …" yang sering cuma ada di salah satu sisi.
+ */
+export function matchKey(title: string, loose = false): string {
+  let value = title.normalize('NFKC').toLowerCase().replace(/[’'"“”`]/g, '');
+  if (loose) {
+    const stripped = value
+      .replace(/\s*[([（【［][^)\]）】］]*[)\]）】］]/gu, ' ')
+      .replace(/\s+[-–—]\s+.*\b(remaster(ed)?|version|mix|edit)\b.*$/u, '');
+    if (/[\p{L}\p{N}]/u.test(stripped)) value = stripped;
+  }
+  return value.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/**
+ * Inti judul lagu tanpa nama artis, keterangan, dan "feat.": "Hindia - Evakuasi (Official Music Video)" → "Evakuasi",
+ * "King Gnu - 傘  OFFICIAL AUDIO" → "傘", "米津玄師 MV「感電」" → "感電". Tanpa "ft./feat." juga.
+ */
+export function titleCore(title: string): string {
+  const quoted = /[「『]([^」』]+)[」』]/u.exec(title);
+  if (quoted) return quoted[1];
+  return title
+    .replace(/^[^-–—]+?\s[-–—]\s+/u, '')
+    .replace(/\s*[([（【［][^)\]）】］]*[)\]）】］]/gu, ' ')
+    .replace(/\s+(official\s+)?(music\s+|lyric\s+)?(video|audio|mv|visualizer)\s*$/iu, '')
+    .replace(/\s+(ft|feat)\.?\s.*$/iu, '')
+    .trim();
+}
+
+interface Pass {
+  track: (title: string) => string;
+  item: (item: PreviewItem) => string;
+}
+
+const withoutFeat = (title: string) => title.replace(/\s+(ft|feat)\.?\s.*$/iu, '');
+
+const PASSES: readonly Pass[] = [
+  // Pasangan hasil kurasi (judul MusicBrainz yang disimpan bersama preview).
+  { track: (title) => matchKey(title), item: (item) => (item.track ? matchKey(item.track) : '') },
+  { track: (title) => matchKey(title), item: (item) => matchKey(item.title) },
+  { track: (title) => matchKey(title, true), item: (item) => matchKey(item.title, true) },
+  { track: (title) => matchKey(withoutFeat(title), true), item: (item) => matchKey(titleCore(item.title), true) },
+];
+
+/**
+ * Pasangkan tiap lagu dengan preview-nya: pasangan hasil kurasi dulu, lalu judul persis, versi longgar,
+ * dan inti judul. Tiap preview cuma dipakai sekali; yang nggak ketemu tetap `null` (tanpa tebakan posisi).
+ */
+export function attachPreviews<T extends { title: string }>(
+  tracks: readonly T[],
+  items: readonly PreviewItem[] | undefined,
+): Array<T & { previewUrl: string | null; listenUrl: string | null }> {
+  const used = new Set<number>();
+  const found: Array<PreviewItem | null> = tracks.map(() => null);
+  for (const pass of PASSES) {
+    tracks.forEach((track, index) => {
+      if (found[index] !== null || !items) return;
+      const key = pass.track(track.title);
+      if (!key) return;
+      const at = items.findIndex((item, i) => !used.has(i) && pass.item(item) === key);
+      if (at < 0) return;
+      used.add(at);
+      found[index] = items[at];
+    });
+  }
+  return tracks.map((track, index) => ({ ...track, previewUrl: found[index]?.url ?? null, listenUrl: found[index]?.listenUrl ?? null }));
+}
+
 export function mapTracks(release: MbRelease, featuredTrack: string | null): Track[] {
   const featured = featuredTrack ? normalizeTitle(featuredTrack) : null;
-  return (release.media ?? []).flatMap((medium) =>
+  const media = release.media ?? [];
+  return media.flatMap((medium, discIndex) =>
     (medium.tracks ?? []).map((track, index) => {
-      const number = track.number ?? String(track.position ?? index + 1);
-      const side = /^([A-Z])\d+$/i.exec(number)?.[1]?.toUpperCase() ?? null;
+      const raw = track.number ?? String(track.position ?? index + 1);
+      const side = /^([A-Z])\d+$/i.exec(raw)?.[1]?.toUpperCase() ?? null;
+      // Rilisan multi-disc tanpa huruf sisi: nomor diberi awalan disc ("2.3") supaya tetap unik.
+      const disc = media.length > 1 && side === null ? discIndex + 1 : null;
       return {
         id: track.id,
-        number,
+        number: disc === null ? raw : `${disc}.${raw}`,
         side,
+        disc,
         title: track.title,
         lengthMs: track.length ?? track.recording?.length ?? null,
         featured: featured !== null && normalizeTitle(track.title) === featured,
+        previewUrl: null,
+        listenUrl: null,
       };
     }),
   );
@@ -224,9 +300,10 @@ export function mapReleaseDetail(
   release: MbRelease,
   entry: CrateEntry | undefined,
   order: number,
+  previews?: AlbumPreviews,
 ): ReleaseDetail {
   const summary = summaryFrom(group, entry, order);
-  const tracks = mapTracks(release, summary.featuredTrack);
+  const tracks = attachPreviews(mapTracks(release, summary.featuredTrack), previews?.items);
   const known = tracks.filter((track) => track.lengthMs !== null);
   return {
     ...summary,
@@ -235,5 +312,6 @@ export function mapReleaseDetail(
     vinylPressings: countVinylPressings(group.releases ?? []),
     tracks,
     totalMs: known.length > 0 ? known.reduce((sum, track) => sum + (track.lengthMs ?? 0), 0) : null,
+    albumUrl: previews?.collectionUrl ?? null,
   };
 }

@@ -34,10 +34,11 @@ export function RootLayout() {
       </main>
       {!isArchive && (
         <footer className="app-footer" data-transition-exit="" data-transition-enter="" style={transitionIndex(2)}>
-          <span>PAW · Pertemuan 08 · React Router</span>
+          <span>Music Archive · PAW 08 · React Router</span>
           <span>
-            Data <a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">MusicBrainz</a> · Cover{' '}
-            <a href="https://coverartarchive.org/" target="_blank" rel="noreferrer">Cover Art Archive</a>
+            Data <a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">MusicBrainz</a> · Covers{' '}
+            <a href="https://coverartarchive.org/" target="_blank" rel="noreferrer">Cover Art Archive</a> · Audio{' '}
+            <a href="https://music.apple.com/" target="_blank" rel="noreferrer">Apple Music</a> previews
           </span>
         </footer>
       )}

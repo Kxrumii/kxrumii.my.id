@@ -15,7 +15,7 @@ const LoaderContext = createContext<LoaderValue | null>(null);
 /** Global state loader: dibagi komponen Loader, nav, dan jajaran Archive. */
 export function LoaderProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<LoaderPhase>('loading');
-  const [status, setStatus] = useState<string | null>('Menyetem');
+  const [status, setStatus] = useState<string | null>('Warming up');
   const value = useMemo(() => ({ phase, status, setPhase, setStatus }), [phase, status]);
   return <LoaderContext.Provider value={value}>{children}</LoaderContext.Provider>;
 }

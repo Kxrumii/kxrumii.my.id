@@ -1,31 +1,31 @@
 import type { CatalogParams, Region, ReleaseSummary, ReleaseType, SortKey } from '../types';
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 6;
 
 export const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
-  { value: 'crate', label: 'Urutan crate' },
-  { value: 'year-desc', label: 'Tahun terbaru' },
-  { value: 'year-asc', label: 'Tahun terlama' },
-  { value: 'title-asc', label: 'Judul A–Z' },
-  { value: 'title-desc', label: 'Judul Z–A' },
-  { value: 'artist-asc', label: 'Artis A–Z' },
+  { value: 'crate', label: 'Archive order' },
+  { value: 'year-desc', label: 'Newest first' },
+  { value: 'year-asc', label: 'Oldest first' },
+  { value: 'title-asc', label: 'Title A–Z' },
+  { value: 'title-desc', label: 'Title Z–A' },
+  { value: 'artist-asc', label: 'Artist A–Z' },
 ];
 
 export const TYPE_OPTIONS: ReadonlyArray<{ value: ReleaseType | 'all'; label: string }> = [
-  { value: 'all', label: 'Semua format' },
+  { value: 'all', label: 'All formats' },
   { value: 'album', label: 'Album' },
   { value: 'ep', label: 'EP' },
   { value: 'single', label: 'Single' },
 ];
 
 export const REGION_OPTIONS: ReadonlyArray<{ value: Region | 'all'; label: string }> = [
-  { value: 'all', label: 'Semua wilayah' },
-  { value: 'west', label: 'Barat' },
+  { value: 'all', label: 'All regions' },
+  { value: 'west', label: 'West' },
   { value: 'jp', label: 'J-pop' },
   { value: 'id', label: 'Indonesia' },
 ];
 
-export const REGION_LABEL: Readonly<Record<Region, string>> = { west: 'Barat', jp: 'J-pop', id: 'Indonesia' };
+export const REGION_LABEL: Readonly<Record<Region, string>> = { west: 'West', jp: 'J-pop', id: 'Indonesia' };
 
 export const DEFAULT_PARAMS: CatalogParams = { q: '', region: 'all', type: 'all', decade: null, sort: 'crate', page: 1 };
 
@@ -73,17 +73,37 @@ export function decadeOf(year: number | null): number | null {
   return year === null ? null : Math.floor(year / 10) * 10;
 }
 
+const queryWords = (q: string) => normalizeText(q).split(/\s+/).filter(Boolean);
+
+/** Teks album yang dicari: judul, artis (+ nama Latin dan alias), dan genre. */
+const albumText = (release: ReleaseSummary) =>
+  normalizeText([release.title, release.artist, release.artistLatin ?? '', ...release.aliases, ...release.tags].join(' '));
+
+/**
+ * Judul lagu yang cocok dengan pencarian, kalau rilisan ini ketemu lewat judul lagunya (bukan lewat
+ * judul album/artis). Dipakai buat menampilkan "Track · WILDFLOWER" di hasil pencarian.
+ */
+export function matchingTrack(release: ReleaseSummary, q: string): string | null {
+  const words = queryWords(q);
+  if (words.length === 0) return null;
+  const album = albumText(release);
+  if (words.every((word) => album.includes(word))) return null;
+  return release.trackTitles.find((title) => {
+    const text = `${album} ${normalizeText(title)}`;
+    return words.every((word) => text.includes(word)) && words.some((word) => normalizeText(title).includes(word));
+  }) ?? null;
+}
+
 export function filterReleases(releases: readonly ReleaseSummary[], params: CatalogParams): ReleaseSummary[] {
-  const words = normalizeText(params.q).split(/\s+/).filter(Boolean);
+  const words = queryWords(params.q);
   return releases.filter((release) => {
     if (params.region !== 'all' && release.region !== params.region) return false;
     if (params.type !== 'all' && release.type !== params.type) return false;
     if (params.decade !== null && decadeOf(release.year) !== params.decade) return false;
     if (words.length === 0) return true;
-    const haystack = normalizeText(
-      [release.title, release.artist, release.artistLatin ?? '', ...release.aliases, ...release.tags].join(' '),
-    );
-    return words.every((word) => haystack.includes(word));
+    const album = albumText(release);
+    if (words.every((word) => album.includes(word))) return true;
+    return matchingTrack(release, params.q) !== null;
   });
 }
 

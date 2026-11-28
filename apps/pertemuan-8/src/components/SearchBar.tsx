@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { validateQuery } from '../utils/validation';
 
 interface SearchBarProps {
   value: string;
@@ -8,48 +9,72 @@ interface SearchBarProps {
 }
 
 /**
- * Input pencarian controlled. Ketikan disimpan di state lokal lalu dikirim
- * ke URL setelah jeda singkat, supaya history nggak penuh tiap huruf.
+ * Form pencarian controlled dengan validasi. Ketikan disimpan di state lokal; yang valid dikirim ke URL
+ * setelah jeda singkat (biar history nggak penuh tiap huruf), yang nggak valid menampilkan pesan dan
+ * nggak dikirim.
  */
-export function SearchBar({ value, onSearch, placeholder = 'Cari judul, artis, atau genre', delay = 250 }: SearchBarProps) {
+export function SearchBar({ value, onSearch, placeholder = 'Title, artist, or genre', delay = 300 }: SearchBarProps) {
   const id = useId();
+  const errorId = `${id}-error`;
   const [draft, setDraft] = useState(value);
+  // Pesan baru ditampilkan setelah user mulai mengetik/submit, bukan saat halaman dibuka.
+  const [touched, setTouched] = useState(false);
+  const error = validateQuery(draft);
+  const showError = touched && error !== null;
 
   // URL berubah dari luar (Back/Forward, reset): samakan isi input.
   useEffect(() => setDraft(value), [value]);
 
   useEffect(() => {
-    if (draft.trim() === value) return;
+    if (error !== null || draft.trim() === value) return;
     const timer = setTimeout(() => onSearch(draft.trim()), delay);
     return () => clearTimeout(timer);
-  }, [draft, value, delay, onSearch]);
+  }, [draft, error, value, delay, onSearch]);
 
   return (
     <form
       className="search"
       role="search"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        onSearch(draft.trim());
+        setTouched(true);
+        if (error === null) onSearch(draft.trim());
       }}
     >
-      <label htmlFor={id} className="label">Cari</label>
+      <label htmlFor={id} className="label">Search</label>
       <div className="search__field">
         <input
           id={id}
           type="search"
           value={draft}
-          maxLength={80}
           placeholder={placeholder}
           autoComplete="off"
-          onChange={(event) => setDraft(event.target.value)}
+          aria-invalid={showError}
+          aria-describedby={showError ? errorId : undefined}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setTouched(true);
+          }}
         />
         {draft && (
-          <button type="button" className="search__clear" aria-label="Hapus pencarian" onClick={() => { setDraft(''); onSearch(''); }}>
+          <button
+            type="button"
+            className="search__clear"
+            aria-label="Clear search"
+            onClick={() => {
+              setDraft('');
+              setTouched(false);
+              onSearch('');
+            }}
+          >
             ✕
           </button>
         )}
       </div>
+      <p id={errorId} className="search__error" role="alert" aria-live="polite">
+        {showError ? error : ''}
+      </p>
     </form>
   );
 }

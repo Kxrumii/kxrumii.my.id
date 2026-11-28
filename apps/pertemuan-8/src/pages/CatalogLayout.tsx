@@ -13,9 +13,9 @@ export function CatalogLayout() {
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <ol>
             <li>
-              <NavLink to="/catalog" end>Index</NavLink>
+              <NavLink to="/catalog" end>Catalog</NavLink>
             </li>
-            <li aria-current="page">{current?.title ?? 'Rilisan'}</li>
+            <li aria-current="page">{current?.title ?? 'Record'}</li>
           </ol>
         </nav>
       )}

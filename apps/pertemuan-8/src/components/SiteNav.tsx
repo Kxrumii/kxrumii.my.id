@@ -1,19 +1,17 @@
 import { NavLink } from 'react-router';
-import { useCollection } from '../context/CollectionContext';
 import { useLoader } from '../context/LoaderContext';
 import { transitionIndex } from '../transition';
 
 /** Nav tengah atas: wordmark + tautan (titik di bawah yang aktif); status saat loader jalan. */
 export function SiteNav() {
-  const { count } = useCollection();
   const { status: loaderStatus, phase } = useLoader();
   const loading = loaderStatus !== null && phase !== 'done';
 
   return (
     <header className="site-nav" data-transition-exit="" data-transition-enter="" style={transitionIndex(0)}>
-      <nav className="site-nav__center" aria-label="Navigasi utama">
-        <NavLink to="/" end className="site-nav__brand" aria-label="Arsip Musik, ke Archive">
-          Arsip<span>·</span>Musik
+      <nav className="site-nav__center" aria-label="Main">
+        <NavLink to="/" end className="site-nav__brand" aria-label="Music Archive, go to the archive">
+          Music<span>·</span>Archive
         </NavLink>
         {loading ? (
           <span className="site-nav__status" role="status">
@@ -25,12 +23,7 @@ export function SiteNav() {
               <NavLink to="/" end>Archive</NavLink>
             </li>
             <li>
-              <NavLink to="/catalog">Index</NavLink>
-            </li>
-            <li>
-              <NavLink to="/collection">
-                Koleksi{count > 0 && <sup>{count}</sup>}
-              </NavLink>
+              <NavLink to="/catalog">Catalog</NavLink>
             </li>
           </ul>
         )}

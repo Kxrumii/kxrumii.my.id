@@ -9,16 +9,16 @@ import { crate } from '../data/crate';
 import { useCatalogParams } from '../hooks/useCatalogParams';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { errorMessage } from '../services/http';
-import { decadeOptions, queryCatalog, REGION_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
+import { decadeOptions, matchingTrack, queryCatalog, REGION_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
 
-/** Index: semua rilisan dengan search, filter, sort, dan pagination di URL. */
+/** Catalog: semua rilisan dengan search, filter, sort, dan pagination di URL. */
 export function CatalogPage() {
-  usePageTitle('Index');
+  usePageTitle('Catalog');
   const { status, error, retry, releases } = useCrate();
   const { params, update, reset, isFiltered } = useCatalogParams();
   const result = useMemo(() => queryCatalog(releases, params), [releases, params]);
   const decades = useMemo(
-    () => [{ value: '', label: 'Semua dekade' }, ...decadeOptions(releases).map((d) => ({ value: String(d), label: `${d}-an` }))],
+    () => [{ value: '', label: 'All decades' }, ...decadeOptions(releases).map((d) => ({ value: String(d), label: `${d}s` }))],
     [releases],
   );
   const onSearch = useCallback((q: string) => update({ q }, { replace: true }), [update]);
@@ -26,28 +26,24 @@ export function CatalogPage() {
   return (
     <section className="index-page">
       <header className="page-head">
-        <h1 className="page-title">Index</h1>
-        <p className="page-lede">
-          {crate.length} rilisan, dibagi rata antara lagu Barat, J-pop, dan Indonesia. Cari, saring, lalu
-          buka salah satu untuk melihat tracklist dan pressing vinyl-nya.
-        </p>
+        <h1 className="page-title">Catalog</h1>
       </header>
 
       <div className="controls">
         <SearchBar value={params.q} onSearch={onSearch} />
-        <FilterSelect label="Wilayah" value={params.region} options={REGION_OPTIONS} onChange={(region) => update({ region })} />
+        <FilterSelect label="Region" value={params.region} options={REGION_OPTIONS} onChange={(region) => update({ region })} />
         <FilterSelect label="Format" value={params.type} options={TYPE_OPTIONS} onChange={(type) => update({ type })} />
         <FilterSelect
-          label="Dekade"
+          label="Decade"
           value={params.decade === null ? '' : String(params.decade)}
           options={decades}
           onChange={(value) => update({ decade: value ? Number(value) : null })}
         />
-        <FilterSelect label="Urutkan" value={params.sort} options={SORT_OPTIONS} onChange={(sort) => update({ sort })} />
+        <FilterSelect label="Sort" value={params.sort} options={SORT_OPTIONS} onChange={(sort) => update({ sort })} />
       </div>
 
       {status === 'loading' && (
-        <StatusView kind="loading" title="Memuat index…" message={`Mengambil ${crate.length} rilisan dari MusicBrainz.`}>
+        <StatusView kind="loading" title="Loading the catalog…" message={`Fetching ${crate.length} records from MusicBrainz.`}>
           <ul className="skeleton-list" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => <li key={i} />)}
           </ul>
@@ -57,18 +53,18 @@ export function CatalogPage() {
       {status === 'error' && (
         <StatusView
           kind="error"
-          title="Index gagal dimuat."
+          title="The catalog could not be loaded."
           message={errorMessage(error)}
-          action={<button type="button" className="cta cta--small" onClick={retry}>Coba lagi</button>}
+          action={<button type="button" className="cta cta--small" onClick={retry}>Try again</button>}
         />
       )}
 
       {status === 'success' && result.total === 0 && (
         <StatusView
           kind="empty"
-          title="Nggak ada rilisan yang cocok."
-          message={params.q ? `Belum ada yang cocok dengan “${params.q}”. Coba kata lain atau longgarkan filternya.` : 'Coba longgarkan filternya.'}
-          action={<button type="button" className="cta cta--small" onClick={reset}>Reset pencarian</button>}
+          title="No records match."
+          message={params.q ? `Nothing matches “${params.q}”. Try another word or loosen the filters.` : 'Try loosening the filters.'}
+          action={<button type="button" className="cta cta--small" onClick={reset}>Reset search</button>}
         />
       )}
 
@@ -76,8 +72,8 @@ export function CatalogPage() {
         <>
           <div className="result-bar">
             <p role="status">
-              Menampilkan {result.start}–{result.start + result.items.length - 1} dari {result.total} rilisan
-              {isFiltered && ' (tersaring)'}
+              Showing {result.start}–{result.start + result.items.length - 1} of {result.total} records
+              {isFiltered && ' (filtered)'}
             </p>
             {isFiltered && (
               <button type="button" className="link-button" onClick={reset}>Reset</button>
@@ -85,7 +81,7 @@ export function CatalogPage() {
           </div>
           <ul className="release-list">
             {result.items.map((release) => (
-              <ReleaseRow key={release.id} release={release} total={releases.length} />
+              <ReleaseRow key={release.id} release={release} total={releases.length} track={matchingTrack(release, params.q)} />
             ))}
           </ul>
           <Pagination

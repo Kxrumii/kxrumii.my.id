@@ -20,7 +20,7 @@ export function StatusView({ kind, title, message, action, children }: StatusVie
       aria-busy={kind === 'loading'}
     >
       <p className="label">
-        {kind === 'loading' ? 'Memuat' : kind === 'error' ? 'Gagal' : 'Kosong'}
+        {kind === 'loading' ? 'Loading' : kind === 'error' ? 'Error' : 'Empty'}
         {kind === 'loading' && <span className="site-nav__spin" aria-hidden="true"> ↻</span>}
       </p>
       <h2 className="status__title">{title}</h2>

@@ -1,22 +1,17 @@
-import type { NoteInput } from '../types';
+/** Validasi form pencarian Catalog (controlled form, pesan error per input). */
+export const QUERY_MIN = 2;
+export const QUERY_MAX = 60;
 
-export const NOTE_MIN = 10;
-export const NOTE_MAX = 280;
-
-export type NoteErrors = Partial<Record<keyof NoteInput, string>>;
-
-export function validateNote(input: NoteInput): NoteErrors {
-  const errors: NoteErrors = {};
-  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
-    errors.rating = 'Pilih rating 1 sampai 5.';
-  }
-  const length = input.text.trim().length;
-  if (length === 0) errors.text = 'Catatan wajib diisi.';
-  else if (length < NOTE_MIN) errors.text = `Catatan minimal ${NOTE_MIN} karakter (sekarang ${length}).`;
-  else if (length > NOTE_MAX) errors.text = `Catatan maksimal ${NOTE_MAX} karakter (sekarang ${length}).`;
-  return errors;
-}
-
-export function isValid(errors: NoteErrors): boolean {
-  return Object.keys(errors).length === 0;
+/**
+ * Query kosong valid (berarti "tampilkan semua"). Selain itu minimal 2 karakter, maksimal 60, dan harus
+ * memuat setidaknya satu huruf atau angka (bukan cuma tanda baca).
+ */
+export function validateQuery(value: string): string | null {
+  const query = value.trim();
+  if (query.length === 0) return null;
+  const length = [...query].length;
+  if (length < QUERY_MIN) return `Type at least ${QUERY_MIN} characters (now ${length}).`;
+  if (length > QUERY_MAX) return `Keep it under ${QUERY_MAX} characters (now ${length}).`;
+  if (!/[\p{L}\p{N}]/u.test(query)) return 'Use at least one letter or number.';
+  return null;
 }

@@ -8,9 +8,9 @@ export function NotFoundPage() {
     <div className="notfound">
       <StatusView
         kind="empty"
-        title="Halaman ini nggak ada di rak."
-        message="Mungkin link-nya salah ketik atau rilisannya sudah dipindah."
-        action={<Link to="/" className="cta cta--small">Kembali ke Archive</Link>}
+        title="This page is not on the shelf."
+        message="The link may be mistyped, or the record has moved."
+        action={<Link to="/" className="cta cta--small">Back to the archive</Link>}
       />
     </div>
   );

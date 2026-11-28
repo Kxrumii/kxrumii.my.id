@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValid, NOTE_MAX, NOTE_MIN, validateNote } from '../src/utils/validation.ts';
+import { QUERY_MAX, QUERY_MIN, validateQuery } from '../src/utils/validation.ts';
 import { EMPTY_LOAD, stepDisplay, totalProgress } from '../src/utils/progress.ts';
 import { formatDuration, padIndex } from '../src/utils/format.ts';
 
-test('validateNote mewajibkan rating dan panjang catatan', () => {
-  assert.deepEqual(Object.keys(validateNote({ rating: 0, text: '' })).sort(), ['rating', 'text']);
-  assert.match(validateNote({ rating: 3, text: 'pendek' }).text ?? '', /minimal 10/);
-  assert.match(validateNote({ rating: 3, text: 'x'.repeat(NOTE_MAX + 1) }).text ?? '', /maksimal/);
-  assert.match(validateNote({ rating: 3, text: `   ${'a'.repeat(NOTE_MIN - 1)}   ` }).text ?? '', /minimal/);
-  assert.equal(isValid(validateNote({ rating: 5, text: 'WILDFLOWER bikin merinding.' })), true);
-  assert.ok(validateNote({ rating: 6, text: 'a'.repeat(20) }).rating);
+test('validateQuery: kosong boleh, sisanya 2–60 karakter dan harus ada huruf/angka', () => {
+  assert.equal(validateQuery(''), null);
+  assert.equal(validateQuery('   '), null);
+  assert.match(validateQuery('a') ?? '', new RegExp(`at least ${QUERY_MIN}`));
+  assert.match(validateQuery(`  ${'x'}  `) ?? '', /at least/);
+  assert.match(validateQuery('x'.repeat(QUERY_MAX + 1)) ?? '', /under 60/);
+  assert.match(validateQuery('?!') ?? '', /letter or number/);
+  assert.equal(validateQuery('YOASOBI'), null);
+  // Huruf Jepang dihitung per karakter, bukan per byte.
+  assert.equal(validateQuery('結束'), null);
+  assert.equal(validateQuery('x'.repeat(QUERY_MAX)), null);
 });
 
 test('totalProgress memakai bobot', () => {

@@ -2,11 +2,10 @@ import { useRecordNavigate } from '../hooks/useRecordNavigate';
 import type { ReleaseSummary } from '../types';
 import { REGION_LABEL } from '../utils/catalog';
 import { padIndex, typeLabel } from '../utils/format';
-import { SaveButton } from './SaveButton';
 import { SleeveArt } from './SleeveArt';
 
-/** Satu baris Index: nomor crate, cover kecil, judul serif, artis, wilayah, format, tahun. */
-export function ReleaseRow({ release, total }: { release: ReleaseSummary; total: number }) {
+/** Satu baris Catalog: nomor crate, cover kecil, judul serif, artis, wilayah, format, tahun. */
+export function ReleaseRow({ release, total, track = null }: { release: ReleaseSummary; total: number; track?: string | null }) {
   const open = useRecordNavigate();
   return (
     <li className="release-row">
@@ -22,7 +21,10 @@ export function ReleaseRow({ release, total }: { release: ReleaseSummary; total:
       >
         <span className="release-row__index">{padIndex(release.order + 1, total)}</span>
         <SleeveArt id={release.id} title={release.title} artist={release.artist} size={250} className="release-row__art" />
-        <span className="release-row__title">{release.title}</span>
+        <span className="release-row__title">
+          {release.title}
+          {track && <small className="release-row__track mono">Track · {track}</small>}
+        </span>
         <span className="release-row__artist">
           {release.artist}
           {release.artistLatin && <small>{release.artistLatin}</small>}
@@ -31,7 +33,6 @@ export function ReleaseRow({ release, total }: { release: ReleaseSummary; total:
         <span className="release-row__meta">{typeLabel(release.type)}</span>
         <span className="release-row__year">{release.year ?? '—'}</span>
       </a>
-      <SaveButton release={release} />
     </li>
   );
 }

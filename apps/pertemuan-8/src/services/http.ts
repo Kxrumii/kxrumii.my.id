@@ -22,18 +22,18 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     switch (error.kind) {
       case 'busy':
-        return 'Server MusicBrainz lagi sibuk. Tunggu sebentar lalu coba lagi.';
+        return 'MusicBrainz is busy right now. Wait a moment and try again.';
       case 'not-found':
-        return 'Rilisan ini nggak ditemukan di MusicBrainz.';
+        return 'This release could not be found on MusicBrainz.';
       case 'network':
-        return 'Koneksi ke MusicBrainz gagal. Cek internetmu lalu coba lagi.';
+        return 'Could not reach MusicBrainz. Check your connection and try again.';
       case 'timeout':
-        return 'MusicBrainz terlalu lama menjawab. Coba lagi ya.';
+        return 'MusicBrainz took too long to answer. Please try again.';
       default:
-        return `Gagal memuat data (${error.status ?? error.kind}).`;
+        return `Could not load the data (${error.status ?? error.kind}).`;
     }
   }
-  return 'Terjadi kesalahan yang nggak terduga.';
+  return 'Something unexpected went wrong.';
 }
 
 const MIN_GAP_MS = 1100;

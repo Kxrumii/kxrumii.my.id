@@ -1,4 +1,5 @@
 import { crate } from '../data/crate';
+import { previews } from '../data/previews';
 import type { CrateEntry, ReleaseDetail, ReleaseSummary } from '../types';
 import { ApiError, getJson, peekJson } from './http';
 import { mapCrateSearch, mapReleaseDetail, pickPressing, type MbRelease, type MbReleaseGroup, type MbSearchResponse } from './mappers';
@@ -24,20 +25,28 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
   return out;
 }
 
+/** Judul lagu dari data preview yang dikurasi, buat pencarian judul lagu di Catalog. */
+function withTrackTitles(releases: ReleaseSummary[]): ReleaseSummary[] {
+  return releases.map((release) => {
+    const titles = (previews[release.id]?.items ?? []).map((item) => item.track ?? item.title);
+    return { ...release, trackTitles: [...new Set([...release.trackTitles, ...titles])] };
+  });
+}
+
 /** Ambil metadata semua rilisan di crate (biasanya cukup satu request). */
 export async function fetchCrate(entries: readonly CrateEntry[] = crate): Promise<ReleaseSummary[]> {
   const responses = await Promise.all(
     chunks(entries, CHUNK).map((part) => getJson<MbSearchResponse>(crateUrl(part.map((entry) => entry.id)))),
   );
   const merged: MbSearchResponse = { 'release-groups': responses.flatMap((response) => response['release-groups'] ?? []) };
-  return mapCrateSearch(merged, entries);
+  return withTrackTitles(mapCrateSearch(merged, entries));
 }
 
 /** Versi sinkron fetchCrate kalau semua bagian sudah ada di cache. */
 export function peekCrate(entries: readonly CrateEntry[] = crate): ReleaseSummary[] | undefined {
   const responses = chunks(entries, CHUNK).map((part) => peekJson<MbSearchResponse>(crateUrl(part.map((entry) => entry.id))));
   if (responses.some((response) => response === undefined)) return undefined;
-  return mapCrateSearch({ 'release-groups': responses.flatMap((response) => response?.['release-groups'] ?? []) }, entries);
+  return withTrackTitles(mapCrateSearch({ 'release-groups': responses.flatMap((response) => response?.['release-groups'] ?? []) }, entries));
 }
 
 function crateInfo(id: string): { entry: CrateEntry | undefined; order: number } {
@@ -49,21 +58,22 @@ function crateInfo(id: string): { entry: CrateEntry | undefined; order: number }
 export async function fetchReleaseDetail(id: string): Promise<ReleaseDetail> {
   if (!isMbid(id)) throw new ApiError('not-found', 'Invalid MBID', 400);
   const group = await getJson<MbReleaseGroup>(groupUrl(id));
-  const pressing = pickPressing(group.releases ?? []);
-  if (!pressing) throw new ApiError('not-found', 'Release group has no releases', 404);
-  const release = await getJson<MbRelease>(releaseUrl(pressing.id));
   const { entry, order } = crateInfo(id);
-  return mapReleaseDetail(group, release, entry, order);
+  // Edisi yang dipatok di crate (mis. Hopes and Fears 20) menang atas pilihan otomatis.
+  const pressingId = entry?.release ?? pickPressing(group.releases ?? [])?.id;
+  if (!pressingId) throw new ApiError('not-found', 'Release group has no releases', 404);
+  const release = await getJson<MbRelease>(releaseUrl(pressingId));
+  return mapReleaseDetail(group, release, entry, order, previews[id]);
 }
 
 export function peekReleaseDetail(id: string): ReleaseDetail | undefined {
   if (!isMbid(id)) return undefined;
   const group = peekJson<MbReleaseGroup>(groupUrl(id));
-  const pressing = group ? pickPressing(group.releases ?? []) : null;
-  const release = pressing ? peekJson<MbRelease>(releaseUrl(pressing.id)) : undefined;
-  if (!group || !release) return undefined;
   const { entry, order } = crateInfo(id);
-  return mapReleaseDetail(group, release, entry, order);
+  const pressingId = entry?.release ?? (group ? pickPressing(group.releases ?? [])?.id : undefined);
+  const release = pressingId ? peekJson<MbRelease>(releaseUrl(pressingId)) : undefined;
+  if (!group || !release) return undefined;
+  return mapReleaseDetail(group, release, entry, order, previews[id]);
 }
 
 export const musicBrainzReleaseUrl = (id: string) => `https://musicbrainz.org/release-group/${id}`;

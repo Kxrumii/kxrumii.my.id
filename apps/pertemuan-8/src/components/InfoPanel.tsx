@@ -1,37 +1,43 @@
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
 import type { ReleaseSummary } from '../types';
-import { REGION_LABEL } from '../utils/catalog';
-import { typeLabel } from '../utils/format';
-import { MetaList } from './MetaList';
-import { SaveButton } from './SaveButton';
 
-interface InfoPanelProps {
+const LEAVE_MS = 450;
+
+interface Shown {
   release: ReleaseSummary;
-  onPlay?: () => void;
+  leaving: boolean;
 }
 
-/** Kartu kecil di kiri atas: judul rilisan fokus dan kreditnya. */
-export function InfoPanel({ release, onPlay }: InfoPanelProps) {
+/**
+ * Kiri atas Archive: cuma judul album dengan artis sebagai subjudul. Saat fokus berganti, judul lama
+ * keluar sementara judul baru masuk (crossfade + geser), bukan langsung diganti.
+ */
+export function InfoPanel({ release }: { release: ReleaseSummary }) {
+  const [shown, setShown] = useState<Shown[]>([{ release, leaving: false }]);
+  const timer = useRef(0);
+
+  useEffect(() => {
+    setShown((current) => {
+      if (current.some((item) => !item.leaving && item.release.id === release.id)) return current;
+      return [...current.filter((item) => !item.leaving).map((item) => ({ ...item, leaving: true })), { release, leaving: false }];
+    });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setShown((current) => current.filter((item) => !item.leaving)), LEAVE_MS);
+  }, [release]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
   return (
     <section className="info-card" aria-live="polite" aria-atomic="true">
-      <h1 className="info-card__title" key={release.id}>{release.title}</h1>
-      <MetaList
-        className="meta-list--card"
-        items={[
-          { label: 'Artis', value: release.artistLatin ? `${release.artist} (${release.artistLatin})` : release.artist },
-          { label: 'Tahun', value: release.year },
-          { label: 'Wilayah', value: release.region ? REGION_LABEL[release.region] : null },
-          { label: 'Format', value: typeLabel(release.type) },
-          { label: 'Track pilihan', value: release.featuredTrack },
-        ]}
-      />
-      <div className="info-card__actions">
-        <Link to={`/catalog/${release.id}`} className="text-link">Buka rilisan</Link>
-        {release.youtubeId && onPlay && (
-          <button type="button" className="text-link" onClick={onPlay}>Putar</button>
-        )}
-        <SaveButton release={release} />
-      </div>
+      {shown.map(({ release: item, leaving }) => (
+        <div key={item.id} className={`info-card__entry${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving || undefined}>
+          <h1 className="info-card__title">{item.title}</h1>
+          <p className="info-card__artist">
+            {item.artist}
+            {item.artistLatin && <span className="info-card__latin"> · {item.artistLatin}</span>}
+          </p>
+        </div>
+      ))}
     </section>
   );
 }
