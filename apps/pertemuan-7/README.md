@@ -12,7 +12,7 @@ Tata letak, interaksi, dan sistem visualnya kuambil dari gaya portofolio Pacôme
 | Background | Satu canvas 2D permanen (bukan WebGL) dengan tiga lapis: **pixel stars** (berkelip bertingkat pada tick 16 fps, ada bintang jatuh), **ASCII wake** (jejak karakter yang mengikuti kursor, panjang dan terangnya tergantung kecepatan), dan **ripple** saat klik di area kosong. |
 | Chrome | Logo F di kiri atas (tag "Fahrii" muncul saat hover), switch **spiral • list**, tombol **menu** yang membesar jadi panel putih dengan ikon sosial yang sama kayak footer Pertemuan 1, dan tombol suara. Di halaman proyek, menu memberi tempat buat tombol close, dan logo serta tombol suara berbalik warna (`mix-blend-mode: difference`). |
 | Spiral | Heliks vertikal dengan CSS 3D. Bisa digerakkan pakai wheel, drag, atau panah, dan ada inersia serta snap. Cuma sisi depan heliks yang kelihatan, dan jaraknya dijamin **nggak overlap** (lihat bagian Tes). Caption karya aktif ada di **kiri bawah**, rata kiri. |
-| List | Judul rata tengah, dengan index dan kategori di **atas** judul. Saat hover, judul lain meredup dan sampul mengikuti kursor. |
+| List | Judul rata tengah, dengan index dan kategori di **atas** judul. Saat hover, judul lain meredup dan sampul muncul membesar lalu mengikuti kursor. Pindah ke judul lain, sampul berikutnya membesar menutupi sampul sebelumnya. Keluar dari judul, sampul mengecil dan hilang. |
 | Spiral ↔ list | Waktu pindah, kartu mengecil menjauh (stagger dari depan) atau judul naik keluar dari mask, baru tampilan berikutnya masuk. |
 | Proyek `/work/:slug` | Tata letaknya mengikuti rujukan: kartu putih dengan tombol close, preview setinggi layar berupa **loop bisu** karya, judul 5 kolom plus deskripsi 3 kolom dengan reveal, dan styleframes kiri/kanan yang membesar saat di-scroll. Sesudahnya ada layar **next project** dengan tag "see the case" / "scroll". **Terus scroll di dasar** halaman untuk buka karya berikutnya, atau **terus scroll ke atas di puncak** halaman untuk buka karya sebelumnya (pil "previous · judul" plus bar). Halaman sebelumnya terbuka di bagian dasarnya. Ada cooldown setelah tiba supaya momentum trackpad nggak berantai. Transisinya fade + geser + skala, arahnya menyesuaikan next/prev, dan nggak ada wipe yang berkedip. |
 | Player | Overlay layar penuh ala rujukan: poster blur di belakang, video dalam bingkai sesuai rasio aslinya, dan pil kontrol putih (play/pause, mute, scrubber 4 still, close). Videonya embed YouTube *nocookie* tanpa kontrol bawaan, dikendalikan lewat `postMessage` (`video/youtubeBridge.ts`), tanpa script tambahan. Iframe sengaja dibuat lebih tinggi dari bingkai lalu dipotong, jadi judul, "More videos", dan logo YouTube jatuh di luar area yang kelihatan. Tombolnya: Space/K, M, ←/→, Esc. Musik diam selama player terbuka. |
@@ -48,7 +48,7 @@ Logo F tanda tangan digambar dari path di `src/logo/signature.ts`. Path yang sam
   - `Layout`: fase `gate → entering → entered`, origin bintang, `menuOpen`
   - `WorksPage`: view dan fase keluar
   - `SpiralView`: karya aktif
-  - `ListView`: karya yang di-hover
+  - `ListView`: tumpukan sampul yang di-hover dan status tampil/sembunyi preview
   - `ProjectPreview`: video
   - `Loader`: fase
   - suara: lewat `useSyncExternalStore`
@@ -68,15 +68,15 @@ src/
   pages/       WorksPage, ProjectPage, AboutPage, NotFoundPage
   spiral/      geometry.ts (pose + proyeksi layar, murni), useSpiral.ts
   styles/      tokens, base, background, loader, chrome, works, pages, motion
-  utils/       works.ts, interleave.ts, nextProgress.ts
+  utils/       works.ts, interleave.ts, nextProgress.ts, clickStreak.ts, previewStack.ts
   video/       youtubeBridge.ts (protokol postMessage YouTube, murni)
 tools/         media.mjs (still + preview, ffmpeg), timestamp.mjs (parser timestamp)
-tests/         spiral, works, background, loopPlan, nextProgress, edge, youtubeBridge, timestamp (node --test)
+tests/         spiral, works, background, loopPlan, nextProgress, edge, youtubeBridge, timestamp, clickStreak, previewStack (node --test)
 ```
 
 ## Tes
 
-Ada 62 tes yang lulus.
+Ada 70 tes yang lulus.
 
 - **Spiral tanpa overlap:** `projectCard()` memproyeksikan setiap kartu yang kelihatan dengan rantai transform yang sama seperti di CSS (konstanta kamera cuma ada di `geometry.ts`, hook-nya yang menuliskan ke DOM). Uji separating-axis memastikan nggak ada dua kartu yang beririsan pada 4 ukuran viewport, 4 jumlah karya, dan 97 posisi.
 - **Background:** densitas, grid 5 px, regenerasi 15%, twinkle bertingkat, bintang jatuh, trail yang meluruh dan dibatasi, serta ripple. Semuanya pakai RNG ber-seed.
