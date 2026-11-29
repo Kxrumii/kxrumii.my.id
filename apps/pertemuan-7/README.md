@@ -6,8 +6,6 @@
 
 Ini showreel-ku sebagai editor, tempat aku nunjukin karya editan. Ada galeri **spiral 3D** dan mode **list**, dibangun dengan **React 19 + Vite 8 + TypeScript (strict) + React Router 7**. Aplikasinya jalan di `basename="/tugas/pertemuan-7"` sebagai workspace npm `@kxrumii/pertemuan-7`, dan hasil build-nya masuk ke `public/tugas/pertemuan-7/`.
 
-Tata letak, interaksi, dan sistem visualnya kuambil dari gaya portofolio Pacôme Pertant (pacomepertant.com), dan halaman About menyebut rujukan itu. Yang nggak kusalin dari situs tersebut: logo, nama, bio, gambar atau thumbnail proyek, showreel, font berlisensi (Indivisible/Typekit), dan file suaranya. Semua isinya (9 karya, intro About, tautan sosial) punyaku sendiri.
-
 ## Fitur
 
 | Bagian | Isi |
