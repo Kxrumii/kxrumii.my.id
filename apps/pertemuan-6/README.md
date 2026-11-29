@@ -1,5 +1,9 @@
 # Task Manager: PAW Pertemuan 6
 
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+
+← [Kembali ke README utama](../../README.md)
+
 Ini aplikasi pengelola tugas yang kubuat pakai Vanilla TypeScript dan Vite untuk Tugas PAW Pertemuan 6, di monorepo `kxrumii.my.id` (`@kxrumii/pertemuan-6`, base path `/tugas/pertemuan-6/`).
 
 Task Manager punya dua mode tampilan yang selalu sinkron karena pakai satu store data yang tervalidasi. Yang pertama, dan jadi bawaan, adalah Accessible List View: dua kolom dengan gulir vertikal sendiri. Yang kedua Orbital Stage, tampilan spasial dengan enam arketipe kartu tipografis yang deterministik. Buat baca detail tugas ada Reader Dialog layar penuh yang dibuat dari `<dialog>` native.
