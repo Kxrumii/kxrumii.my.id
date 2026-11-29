@@ -1,4 +1,4 @@
-import type { CatalogParams, Region, ReleaseSummary, ReleaseType, SortKey } from '../types';
+import type { CatalogParams, Language, ReleaseSummary, ReleaseType, SortKey } from '../types';
 
 export const PAGE_SIZE = 6;
 
@@ -18,26 +18,26 @@ export const TYPE_OPTIONS: ReadonlyArray<{ value: ReleaseType | 'all'; label: st
   { value: 'single', label: 'Single' },
 ];
 
-export const REGION_OPTIONS: ReadonlyArray<{ value: Region | 'all'; label: string }> = [
-  { value: 'all', label: 'All regions' },
-  { value: 'west', label: 'West' },
-  { value: 'jp', label: 'J-pop' },
-  { value: 'id', label: 'Indonesia' },
+export const LANGUAGE_LABEL: Readonly<Record<Language, string>> = { en: 'English', ja: 'Japanese', id: 'Indonesian' };
+
+export const LANGUAGE_OPTIONS: ReadonlyArray<{ value: Language | 'all'; label: string }> = [
+  { value: 'all', label: 'All languages' },
+  { value: 'en', label: LANGUAGE_LABEL.en },
+  { value: 'ja', label: LANGUAGE_LABEL.ja },
+  { value: 'id', label: LANGUAGE_LABEL.id },
 ];
 
-export const REGION_LABEL: Readonly<Record<Region, string>> = { west: 'West', jp: 'J-pop', id: 'Indonesia' };
-
-export const DEFAULT_PARAMS: CatalogParams = { q: '', region: 'all', type: 'all', decade: null, sort: 'crate', page: 1 };
+export const DEFAULT_PARAMS: CatalogParams = { q: '', language: 'all', type: 'all', decade: null, sort: 'crate', page: 1 };
 
 const SORT_KEYS = new Set<string>(SORT_OPTIONS.map((option) => option.value));
 const TYPE_KEYS = new Set<string>(TYPE_OPTIONS.map((option) => option.value));
-const REGION_KEYS = new Set<string>(REGION_OPTIONS.map((option) => option.value));
+const LANGUAGE_KEYS = new Set<string>(LANGUAGE_OPTIONS.map((option) => option.value));
 const MAX_QUERY = 80;
 
 /** Baca query string jadi parameter katalog; nilai aneh dibalikin ke default. */
 export function parseCatalogParams(search: URLSearchParams): CatalogParams {
   const q = (search.get('q') ?? '').trim().slice(0, MAX_QUERY);
-  const region = search.get('region') ?? '';
+  const language = search.get('lang') ?? '';
   const type = search.get('type') ?? '';
   const sort = search.get('sort') ?? '';
   const decadeRaw = Number(search.get('decade'));
@@ -45,7 +45,7 @@ export function parseCatalogParams(search: URLSearchParams): CatalogParams {
 
   return {
     q,
-    region: REGION_KEYS.has(region) ? (region as CatalogParams['region']) : 'all',
+    language: LANGUAGE_KEYS.has(language) ? (language as CatalogParams['language']) : 'all',
     type: TYPE_KEYS.has(type) ? (type as CatalogParams['type']) : 'all',
     decade: Number.isInteger(decadeRaw) && decadeRaw >= 1900 && decadeRaw <= 2100 && decadeRaw % 10 === 0 ? decadeRaw : null,
     sort: SORT_KEYS.has(sort) ? (sort as SortKey) : 'crate',
@@ -57,7 +57,7 @@ export function parseCatalogParams(search: URLSearchParams): CatalogParams {
 export function toSearchParams(params: CatalogParams): URLSearchParams {
   const out = new URLSearchParams();
   if (params.q) out.set('q', params.q);
-  if (params.region !== 'all') out.set('region', params.region);
+  if (params.language !== 'all') out.set('lang', params.language);
   if (params.type !== 'all') out.set('type', params.type);
   if (params.decade !== null) out.set('decade', String(params.decade));
   if (params.sort !== 'crate') out.set('sort', params.sort);
@@ -97,7 +97,7 @@ export function matchingTrack(release: ReleaseSummary, q: string): string | null
 export function filterReleases(releases: readonly ReleaseSummary[], params: CatalogParams): ReleaseSummary[] {
   const words = queryWords(params.q);
   return releases.filter((release) => {
-    if (params.region !== 'all' && release.region !== params.region) return false;
+    if (params.language !== 'all' && release.language !== params.language) return false;
     if (params.type !== 'all' && release.type !== params.type) return false;
     if (params.decade !== null && decadeOf(release.year) !== params.decade) return false;
     if (words.length === 0) return true;

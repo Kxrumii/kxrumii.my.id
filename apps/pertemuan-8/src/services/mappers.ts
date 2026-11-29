@@ -130,7 +130,7 @@ function summaryFrom(group: MbReleaseGroup, entry: CrateEntry | undefined, order
     date,
     year: yearOf(date),
     type: mapType(group['primary-type']),
-    region: entry?.region ?? null,
+    language: entry?.language ?? null,
     tags: topNames(group.tags ?? group.genres, 3),
     artistLatin: latinArtistName(group['artist-credit']),
     aliases: artistAliases(group['artist-credit']),

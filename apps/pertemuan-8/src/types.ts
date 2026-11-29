@@ -1,13 +1,13 @@
 export type ReleaseType = 'album' | 'ep' | 'single' | 'other';
 
-/** Kategori crate: lagu Barat, J-pop, atau Indonesia. */
-export type Region = 'west' | 'jp' | 'id';
+/** Kategori crate berdasarkan bahasa lagunya: Inggris, Jepang, atau Indonesia. */
+export type Language = 'en' | 'ja' | 'id';
 
 /** Satu entri kurasi di crate: cuma ID MusicBrainz plus info yang nggak ada di API. */
 export interface CrateEntry {
   /** MBID release-group. */
   id: string;
-  region: Region;
+  language: Language;
   /** Judul track yang mau disorot (dicocokkan tanpa beda huruf besar/kecil). */
   featuredTrack?: string;
   /** MBID release (edisi) yang dipakai sebagai tracklist, menggantikan pilihan otomatis `pickPressing`. */
@@ -47,7 +47,7 @@ export interface ReleaseSummary {
   year: number | null;
   type: ReleaseType;
   /** `null` untuk rilisan di luar crate (dibuka langsung lewat URL). */
-  region: Region | null;
+  language: Language | null;
   tags: string[];
   /** Nama artis versi Latin kalau nama aslinya bukan huruf Latin (mis. "Kessoku Band"). */
   artistLatin: string | null;
@@ -101,7 +101,7 @@ export type SortKey = 'crate' | 'title-asc' | 'title-desc' | 'artist-asc' | 'yea
 
 export interface CatalogParams {
   q: string;
-  region: Region | 'all';
+  language: Language | 'all';
   type: ReleaseType | 'all';
   /** Tahun awal dekade, misalnya 1990. */
   decade: number | null;

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { useLoader } from '../context/LoaderContext';
 import { transitionIndex, usePageReady } from '../transition';
@@ -14,8 +14,9 @@ export function RootLayout() {
   const { phase } = useLoader();
   const isArchive = pathname === '/';
 
-  // Pindah halaman (bukan cuma ganti query) = mulai dari atas.
-  useEffect(() => {
+  // Pindah halaman (bukan cuma ganti query) = mulai dari atas. Layout effect: harus sudah terjadi sebelum
+  // View Transition memotret halaman baru.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 

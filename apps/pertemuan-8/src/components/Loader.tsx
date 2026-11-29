@@ -90,7 +90,7 @@ export function Loader() {
       <p className="loader__count" aria-hidden="true">{String(display).padStart(3, '0')}</p>
       <p className="loader__edge loader__edge--left">Music Archive</p>
       <p className="loader__edge loader__edge--right" aria-hidden="true">{year}</p>
-      <p className="loader__caption">{crate.length} records · West, J-pop, Indonesia</p>
+      <p className="loader__caption">{crate.length} records · English, Japanese, Indonesian</p>
     </div>
   );
 }

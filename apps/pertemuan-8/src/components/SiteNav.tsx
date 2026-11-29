@@ -1,6 +1,6 @@
-import { NavLink } from 'react-router';
 import { useLoader } from '../context/LoaderContext';
 import { transitionIndex } from '../transition';
+import { TransitionLink } from './TransitionLink';
 
 /** Nav tengah atas: wordmark + tautan (titik di bawah yang aktif); status saat loader jalan. */
 export function SiteNav() {
@@ -10,9 +10,9 @@ export function SiteNav() {
   return (
     <header className="site-nav" data-transition-exit="" data-transition-enter="" style={transitionIndex(0)}>
       <nav className="site-nav__center" aria-label="Main">
-        <NavLink to="/" end className="site-nav__brand" aria-label="Music Archive, go to the archive">
+        <TransitionLink to="/" end className="site-nav__brand" aria-label="Music Archive, go to the archive">
           Music<span>·</span>Archive
-        </NavLink>
+        </TransitionLink>
         {loading ? (
           <span className="site-nav__status" role="status">
             {loaderStatus} <span className="site-nav__spin" aria-hidden="true">↻</span>
@@ -20,10 +20,11 @@ export function SiteNav() {
         ) : (
           <ul className="site-nav__links">
             <li>
-              <NavLink to="/" end>Archive</NavLink>
+              {/* Tujuan dilengkapi saat klik: Archive membuka album yang terakhir dilihat, Catalog halaman tempat barisnya ada. */}
+              <TransitionLink to="/" end>Archive</TransitionLink>
             </li>
             <li>
-              <NavLink to="/catalog">Catalog</NavLink>
+              <TransitionLink to="/catalog">Catalog</TransitionLink>
             </li>
           </ul>
         )}

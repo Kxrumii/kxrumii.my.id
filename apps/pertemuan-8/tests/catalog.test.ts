@@ -21,7 +21,7 @@ const make = (order: number, extra: Partial<ReleaseSummary> = {}): ReleaseSummar
   date: null,
   year: null,
   type: 'album',
-  region: 'west',
+  language: 'en',
   tags: [],
   artistLatin: null,
   aliases: [],
@@ -34,12 +34,12 @@ const make = (order: number, extra: Partial<ReleaseSummary> = {}): ReleaseSummar
 const sample = [
   make(0, { title: 'HIT ME HARD AND SOFT', artist: 'Billie Eilish', year: 2024, tags: ['alternative pop'], trackTitles: ['SKINNY', 'WILDFLOWER', 'BIRDS OF A FEATHER'] }),
   make(1, { title: 'Blonde', artist: 'Frank Ocean', year: 2016 }),
-  make(2, { title: 'Menari dengan Bayangan', artist: 'Hindia', year: 2019, region: 'id' }),
+  make(2, { title: 'Menari dengan Bayangan', artist: 'Hindia', year: 2019, language: 'id' }),
   make(3, { title: 'dont smile at me', artist: 'Billie Eilish', year: 2017, type: 'ep' }),
   make(4, { title: 'Kind of Blue', artist: 'Miles Davis', year: 1959 }),
   make(5, { title: 'Tanpa Tahun', artist: 'Anon', year: null, type: 'single' }),
-  make(6, { title: 'First Love', artist: '宇多田ヒカル', year: 1999, region: 'jp', artistLatin: 'Utada', aliases: ['Utada, Hikaru', 'Hikki'] }),
-  make(7, { title: '結束バンド', artist: '結束バンド', year: 2022, region: 'jp', artistLatin: 'kessoku band', trackTitles: ['青春コンプレックス', 'ひとりぼっち東京'] }),
+  make(6, { title: 'First Love', artist: '宇多田ヒカル', year: 1999, language: 'ja', artistLatin: 'Utada', aliases: ['Utada, Hikaru', 'Hikki'] }),
+  make(7, { title: '結束バンド', artist: '結束バンド', year: 2022, language: 'ja', artistLatin: 'kessoku band', trackTitles: ['青春コンプレックス', 'ひとりぼっち東京'] }),
 ];
 
 test('pencarian juga mencocokkan judul lagu, dan memberi tahu lagu mana yang cocok', () => {
@@ -61,19 +61,22 @@ test('parseCatalogParams menormalisasi nilai yang nggak valid', () => {
   assert.deepEqual(parseCatalogParams(new URLSearchParams('')), DEFAULT_PARAMS);
   assert.deepEqual(
     parseCatalogParams(new URLSearchParams('q=%20billie%20&type=ep&decade=2010&sort=year-asc&page=3')),
-    { q: 'billie', region: 'all', type: 'ep', decade: 2010, sort: 'year-asc', page: 3 },
+    { q: 'billie', language: 'all', type: 'ep', decade: 2010, sort: 'year-asc', page: 3 },
   );
   assert.deepEqual(
-    parseCatalogParams(new URLSearchParams('region=kpop&type=cassette&decade=1995&sort=random&page=-2')),
+    parseCatalogParams(new URLSearchParams('lang=kpop&type=cassette&decade=1995&sort=random&page=-2')),
     DEFAULT_PARAMS,
   );
+  assert.equal(parseCatalogParams(new URLSearchParams('lang=ja')).language, 'ja');
+  // Param lama dari versi sebelumnya diabaikan.
+  assert.equal(parseCatalogParams(new URLSearchParams('region=jp')).language, 'all');
   assert.equal(parseCatalogParams(new URLSearchParams('page=2.5')).page, 1);
   assert.equal(parseCatalogParams(new URLSearchParams(`q=${'x'.repeat(200)}`)).q.length, 80);
 });
 
 test('toSearchParams cuma menulis nilai non-default dan bolak-balik stabil', () => {
   assert.equal(toSearchParams(DEFAULT_PARAMS).toString(), '');
-  const params = { q: 'blue', region: 'jp', type: 'album', decade: 1950, sort: 'title-asc', page: 2 } as const;
+  const params = { q: 'blue', language: 'ja', type: 'album', decade: 1950, sort: 'title-asc', page: 2 } as const;
   assert.deepEqual(parseCatalogParams(toSearchParams(params)), params);
 });
 
@@ -90,8 +93,8 @@ test('search cocok di judul, artis, dan tag, tanpa peduli huruf besar dan aksen'
 });
 
 test('filter tipe, wilayah, dan dekade', () => {
-  assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, region: 'jp' }).map((r) => r.order), [6, 7]);
-  assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, region: 'id' }).map((r) => r.order), [2]);
+  assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, language: 'ja' }).map((r) => r.order), [6, 7]);
+  assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, language: 'id' }).map((r) => r.order), [2]);
   assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, type: 'ep' }).map((r) => r.order), [3]);
   assert.deepEqual(filterReleases(sample, { ...DEFAULT_PARAMS, decade: 2010 }).map((r) => r.order), [1, 2, 3]);
   assert.deepEqual(decadeOptions(sample), [2020, 2010, 1990, 1950]);

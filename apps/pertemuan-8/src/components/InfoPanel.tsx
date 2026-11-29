@@ -31,7 +31,7 @@ export function InfoPanel({ release }: { release: ReleaseSummary }) {
     <section className="info-card" aria-live="polite" aria-atomic="true">
       {shown.map(({ release: item, leaving }) => (
         <div key={item.id} className={`info-card__entry${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving || undefined}>
-          <h1 className="info-card__title">{item.title}</h1>
+          <h1 className="info-card__title" data-title-id={item.id}>{item.title}</h1>
           <p className="info-card__artist">
             {item.artist}
             {item.artistLatin && <span className="info-card__latin"> · {item.artistLatin}</span>}

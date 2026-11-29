@@ -67,7 +67,7 @@ for (const entry of crate) {
     if (album) break;
   }
   if (!album) {
-    console.log(`${entry.region.padEnd(4)} NO ALBUM  ${artist} — ${titles[0]}`);
+    console.log(`${entry.language.padEnd(4)} NO ALBUM  ${artist} — ${titles[0]}`);
     continue;
   }
   const list = await getJson<{ data?: DeezerTrack[] }>(`https://api.deezer.com/album/${album.id}/tracks?limit=100`, 'deezer');
@@ -78,7 +78,7 @@ for (const entry of crate) {
     ordered.length === tracks.length &&
     tracks.every((t, i) => t.lengthMs !== null && ordered[i].duration !== undefined && Math.abs(t.lengthMs / 1000 - ordered[i].duration!) <= 3);
   if (!byPosition && !same(album.title, titles[titles.length - 1]) && !titles.some((t) => same(album!.title, t))) {
-    console.log(`${entry.region.padEnd(4)} UNVERIFIED  ${artist} — ${titles[0]}  [deezer album ${album.id} "${album.title}"]`);
+    console.log(`${entry.language.padEnd(4)} UNVERIFIED  ${artist} — ${titles[0]}  [deezer album ${album.id} "${album.title}"]`);
     continue;
   }
   const ranked = [...ordered].sort((a, b) => b.rank - a.rank);
@@ -94,6 +94,6 @@ for (const entry of crate) {
     }
   }
   console.log(
-    `${entry.region.padEnd(4)} ${entry.id}  ${artist} — ${titles[0]}  →  ${pick ? `${JSON.stringify(pick.mb)} (Deezer "${pick.deezer}", rank ${pick.rank})` : 'NO MATCH'}  [deezer album ${album.id} "${album.title}"]`,
+    `${entry.language.padEnd(4)} ${entry.id}  ${artist} — ${titles[0]}  →  ${pick ? `${JSON.stringify(pick.mb)} (Deezer "${pick.deezer}", rank ${pick.rank})` : 'NO MATCH'}  [deezer album ${album.id} "${album.title}"]`,
   );
 }

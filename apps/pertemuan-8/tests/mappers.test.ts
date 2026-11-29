@@ -25,16 +25,16 @@ const HMHAS = '02a544b3-0459-42c7-bd9c-047162e7b67a';
 const NADIN = 'c01161c6-7c9e-4da0-8502-f03d3839f849';
 
 test('crate valid: ID unik, format MBID, WILDFLOWER pertama, 3 wilayah sama rata', () => {
-  const perRegion = { west: 0, jp: 0, id: 0 };
-  for (const entry of crate) perRegion[entry.region] += 1;
-  assert.deepEqual(perRegion, { west: 6, jp: 6, id: 6 });
+  const perLanguage = { en: 0, ja: 0, id: 0 };
+  for (const entry of crate) perLanguage[entry.language] += 1;
+  assert.deepEqual(perLanguage, { en: 6, ja: 6, id: 6 });
   const ids = crate.map((entry) => entry.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   assert.equal(crate[0].id, HMHAS);
   assert.equal(crate[0].featuredTrack, 'WILDFLOWER');
-  // Urutan arsip per wilayah: Barat, lalu J-pop, lalu Indonesia.
-  assert.deepEqual(crate.map((entry) => entry.region), [...Array(6).fill('west'), ...Array(6).fill('jp'), ...Array(6).fill('id')]);
+  // Urutan arsip per bahasa: Inggris, lalu Jepang, lalu Indonesia.
+  assert.deepEqual(crate.map((entry) => entry.language), [...Array(6).fill('en'), ...Array(6).fill('ja'), ...Array(6).fill('id')]);
   // Edisi yang dipatok selalu membawa MBID release + judul edisinya.
   for (const entry of crate) {
     if (entry.edition || entry.release) {
@@ -48,9 +48,9 @@ test('crate valid: ID unik, format MBID, WILDFLOWER pertama, 3 wilayah sama rata
 test('mapCrateSearch mengikuti urutan crate dan melewati ID yang hilang', () => {
   const search = fixture<MbSearchResponse>('crate-search.json');
   const entries = [
-    { id: 'ffffffff-ffff-ffff-ffff-ffffffffffff', region: 'west' },
-    { id: HMHAS, region: 'west', featuredTrack: 'WILDFLOWER' },
-    { id: NADIN, region: 'id' },
+    { id: 'ffffffff-ffff-ffff-ffff-ffffffffffff', language: 'en' },
+    { id: HMHAS, language: 'en', featuredTrack: 'WILDFLOWER' },
+    { id: NADIN, language: 'id' },
   ] as const;
   const out = mapCrateSearch(search, entries);
   assert.deepEqual(out.map((r) => r.id), [HMHAS, NADIN]);
@@ -63,10 +63,10 @@ test('mapCrateSearch mengikuti urutan crate dan melewati ID yang hilang', () => 
   assert.equal(hmhas.featuredTrack, 'WILDFLOWER');
   assert.equal(nadin.artist, 'Nadin Amizah');
   assert.deepEqual(nadin.tags, ['pop', 'folk']);
-  assert.equal(nadin.region, 'id');
+  assert.equal(nadin.language, 'id');
   const dup = mapCrateSearch(
     { 'release-groups': [{ id: HMHAS, title: 'x', tags: [{ name: 'neo soul', count: 9 }, { name: 'Neo-Soul', count: 5 }, { name: 'r&b', count: 1 }] }] },
-    [{ id: HMHAS, region: 'west' }],
+    [{ id: HMHAS, language: 'en' }],
   );
   assert.deepEqual(dup[0].tags, ['neo soul', 'r&b']);
   assert.equal(nadin.artistLatin, null);
@@ -151,7 +151,7 @@ test('helper kecil', () => {
 
 test('judul edisi menggantikan judul release-group', () => {
   const search = fixture<MbSearchResponse>('crate-search.json');
-  const [hmhas] = mapCrateSearch(search, [{ id: HMHAS, region: 'west', release: '00000000-0000-0000-0000-000000000000', edition: 'HMHAS (Edisi Uji)' }]);
+  const [hmhas] = mapCrateSearch(search, [{ id: HMHAS, language: 'en', release: '00000000-0000-0000-0000-000000000000', edition: 'HMHAS (Edisi Uji)' }]);
   assert.equal(hmhas.title, 'HMHAS (Edisi Uji)');
 });
 

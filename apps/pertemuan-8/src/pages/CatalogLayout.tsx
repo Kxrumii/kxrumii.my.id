@@ -1,5 +1,7 @@
-import { NavLink, Outlet, useParams } from 'react-router';
+import { Outlet, useParams } from 'react-router';
+import { TransitionLink } from '../components/TransitionLink';
 import { useCrate } from '../context/CrateContext';
+import { enterIndex } from '../utils/transition';
 
 /** Layout bersarang buat /catalog dan /catalog/:releaseId (breadcrumb bersama). */
 export function CatalogLayout() {
@@ -10,10 +12,11 @@ export function CatalogLayout() {
   return (
     <div className="catalog-layout">
       {releaseId && (
-        <nav className="breadcrumb" aria-label="Breadcrumb">
+        <nav className="breadcrumb" aria-label="Breadcrumb" data-enter="" style={enterIndex(0)}>
           <ol>
             <li>
-              <NavLink to="/catalog" end>Catalog</NavLink>
+              {/* Dilengkapi saat klik: membuka halaman Catalog tempat baris album ini ada. */}
+              <TransitionLink to="/catalog" end>Catalog</TransitionLink>
             </li>
             <li aria-current="page">{current?.title ?? 'Record'}</li>
           </ol>

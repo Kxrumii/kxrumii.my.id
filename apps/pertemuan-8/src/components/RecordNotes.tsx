@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { ReleaseSummary } from '../types';
-import { REGION_LABEL } from '../utils/catalog';
+import { LANGUAGE_LABEL } from '../utils/catalog';
 import { padIndex, typeLabel } from '../utils/format';
 
 interface RecordNotesProps {
@@ -26,7 +26,7 @@ export function RecordNotes({ release, index, total, visible }: RecordNotesProps
       </p>
       <p className="notes__item notes__item--format mono" style={note(1)}>
         {typeLabel(release.type)}
-        {release.region && <> · {REGION_LABEL[release.region]}</>}
+        {release.language && <> · {LANGUAGE_LABEL[release.language]}</>}
         {release.artistLatin && <><br />{release.artistLatin}</>}
       </p>
       <div className="notes__item notes__item--side" style={note(2)}>

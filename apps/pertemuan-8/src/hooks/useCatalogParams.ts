@@ -22,7 +22,7 @@ export function useCatalogParams() {
 
   const reset = useCallback(() => setSearch(toSearchParams(DEFAULT_PARAMS)), [setSearch]);
 
-  const isFiltered = params.q !== '' || params.region !== 'all' || params.type !== 'all' || params.decade !== null;
+  const isFiltered = params.q !== '' || params.language !== 'all' || params.type !== 'all' || params.decade !== null;
 
   return { params, update, reset, isFiltered };
 }

@@ -1,15 +1,18 @@
 import { pageWindow } from '../utils/catalog';
+import { enterIndex } from '../utils/transition';
 
 interface PaginationProps {
   page: number;
   totalPages: number;
   onChange: (page: number) => void;
+  /** Urutan masuk berurutan (lihat `data-enter`). */
+  enter?: number;
 }
 
-export function Pagination({ page, totalPages, onChange }: PaginationProps) {
+export function Pagination({ page, totalPages, onChange, enter = 0 }: PaginationProps) {
   if (totalPages <= 1) return null;
   return (
-    <nav className="pagination" aria-label="Result pages">
+    <nav className="pagination" aria-label="Result pages" data-enter="" style={enterIndex(enter)}>
       <button type="button" className="text-link" disabled={page <= 1} onClick={() => onChange(page - 1)}>
         <span aria-hidden="true">←</span> Prev
       </button>

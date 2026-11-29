@@ -11,6 +11,12 @@ export const MAX_VELOCITY = 9;
 export const SNAP_STIFFNESS = 120;
 export const SNAP_DAMPING = 17;
 /** Di bawah kecepatan ini spring snap ke posisi bulat terdekat mengambil alih. */
+/**
+ * Kecepatan putar vinyl (°/detik) di Archive dan turntable: 20 rpm, sengaja jauh lebih pelan dari 33⅓
+ * (200°/s) supaya terasa tenang dan labelnya masih kebaca.
+ */
+export const RECORD_SPIN_DEG_PER_S = 120;
+
 export const SNAP_BELOW = 0.4;
 
 const LINE_PX = 18;

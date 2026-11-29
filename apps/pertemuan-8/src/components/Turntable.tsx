@@ -3,14 +3,15 @@ import { usePlayer } from '../context/PlayerContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { coverUrl } from '../services/coverArt';
 import { playedFraction, scrubTime as scrubTarget } from '../utils/player';
-import { approach, clamp } from '../utils/motion';
+import { approach, clamp, RECORD_SPIN_DEG_PER_S } from '../utils/motion';
 import { formatDuration } from '../utils/format';
+import { enterIndex } from '../utils/transition';
 import { SleeveArt } from './SleeveArt';
 
-/** Kecepatan putar (°/detik): ±27 rpm, sedikit lebih pelan dari 33⅓ supaya terasa tenang. */
-const SPIN_DEG_PER_S = 160;
 const SPIN_UP_RATE = 1.6;
 const SPIN_DOWN_DEG_PER_S2 = 240;
+/** Putaran pelan selama detail album dimuat ("cueing"), kira-kira 4 rpm. */
+const CUE_DEG_PER_S = 24;
 /** Satu putaran penuh saat di-scrub = sekian detik lagu (preview ±30 detik). */
 const SECONDS_PER_TURN = 6;
 /** Seek selama drag dibatasi supaya audio nggak dibanjiri perintah. */
@@ -25,20 +26,20 @@ interface TurntableProps {
   id: string;
   title: string;
   artist: string;
-  /** Nama view transition untuk sleeve (sleeve dari Archive "terbang" ke sini). */
-  transitionName?: string;
+  /** Detail album masih dimuat: piringan berputar pelan dan LED berkedip. */
+  cueing?: boolean;
 }
 
 const angleAt = (event: ReactPointerEvent, rect: DOMRect) =>
   (Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
 
 /**
- * Turntable: piringan berputar 33⅓ rpm saat lagu jalan (naik dan turun pelan seperti motor asli),
+ * Turntable: piringan berputar pelan (RECORD_SPIN_DEG_PER_S) saat lagu jalan (naik dan turun pelan seperti motor asli),
  * tonearm turun saat play dan bergeser ke dalam mengikuti posisi di album. Piringan bisa di-drag
  * memutar untuk maju/mundur (scrub); klik piringan atau tonearm = play/pause.
  * Rotasi ditulis langsung ke DOM di loop rAF yang cuma jalan selama piringan bergerak.
  */
-export function Turntable({ id, title, artist, transitionName }: TurntableProps) {
+export function Turntable({ id, title, artist, cueing = false }: TurntableProps) {
   const { playing, started, toggle, seek, snapshot, current, tracks } = usePlayer();
   const reduced = useReducedMotion();
   const disc = useRef<HTMLDivElement>(null);
@@ -53,13 +54,14 @@ export function Turntable({ id, title, artist, transitionName }: TurntableProps)
       s.raf = 0;
       const dt = clamp((now - (s.last || now)) / 1000, 0, 0.05);
       s.last = now;
+      const target = reduced ? 0 : playing ? RECORD_SPIN_DEG_PER_S : cueing ? CUE_DEG_PER_S : 0;
       if (!s.dragging) {
-        if (playing && !reduced) s.omega = approach(s.omega, SPIN_DEG_PER_S, dt, SPIN_UP_RATE);
-        else s.omega = Math.max(0, s.omega - SPIN_DOWN_DEG_PER_S2 * dt);
+        if (s.omega < target) s.omega = approach(s.omega, target, dt, SPIN_UP_RATE);
+        else s.omega = Math.max(target, s.omega - SPIN_DOWN_DEG_PER_S2 * dt);
         s.angle = (s.angle + s.omega * dt) % 360;
       }
       if (disc.current) disc.current.style.transform = `rotate(${s.angle.toFixed(2)}deg)`;
-      if (s.dragging || s.omega > 0 || (playing && !reduced)) s.raf = requestAnimationFrame(frame);
+      if (s.dragging || s.omega > 0 || target > 0) s.raf = requestAnimationFrame(frame);
       else s.last = 0;
     };
     if (!s.raf) s.raf = requestAnimationFrame(frame);
@@ -67,7 +69,7 @@ export function Turntable({ id, title, artist, transitionName }: TurntableProps)
       cancelAnimationFrame(s.raf);
       s.raf = 0;
     };
-  }, [playing, reduced]);
+  }, [playing, reduced, cueing]);
 
   const kick = () => {
     const s = spin.current;
@@ -122,14 +124,17 @@ export function Turntable({ id, title, artist, transitionName }: TurntableProps)
   const arm = started ? ARM_START + (ARM_END - ARM_START) * progress : ARM_REST;
 
   return (
-    <div className={`turntable${playing ? ' is-playing' : ''}${started ? ' is-started' : ''}`}>
-      <div className="turntable__sleeve" style={transitionName ? ({ viewTransitionName: transitionName } as CSSProperties) : undefined} data-record-hero={transitionName ? '' : undefined}>
+    <div className={`turntable${playing ? ' is-playing' : ''}${started ? ' is-started' : ''}${cueing ? ' is-cueing' : ''}`}>
+      {/* Masuk ala "vinyl jatuh": plinth naik, sleeve meluncur dari kiri, piringan jatuh ke platter (CSS data-enter). */}
+      <div className="turntable__sleeve" data-enter="sleeve" style={enterIndex(1)}>
         <SleeveArt id={id} title={title} artist={artist} size={500} loading="eager" />
       </div>
-      <div className="turntable__plinth">
+      <div className="turntable__plinth" data-enter="" style={enterIndex(0)}>
         <div className="turntable__platter">
           <div
             className="turntable__record"
+            data-enter="drop"
+            style={enterIndex(2)}
             role="button"
             tabIndex={0}
             aria-label={playing ? 'Pause (drag the record to scrub)' : 'Play (drag the record to scrub)'}
@@ -145,7 +150,9 @@ export function Turntable({ id, title, artist, transitionName }: TurntableProps)
             }}
           >
             <div ref={disc} className="turntable__disc">
-              <div className="turntable__label" style={{ backgroundImage: `url("${coverUrl(id, 500)}")` }} />
+              <div className="turntable__label">
+                <img src={coverUrl(id, 500)} alt="" crossOrigin="anonymous" decoding="async" draggable={false} />
+              </div>
             </div>
             <div className="turntable__sheen" aria-hidden="true" />
             <div className="turntable__spindle" aria-hidden="true" />

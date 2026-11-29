@@ -1,6 +1,6 @@
 # PAW Task 8: Music Archive (React Router)
 
-Ini arsip musik versiku: rak piringan hitam berisi 18 album yang bisa kamu geser, buka, lalu putar lagu per lagu di atas turntable. Isinya 6 album Barat, 6 J-pop, dan 6 Indonesia. Aplikasinya dibangun dengan **React 19 + React Router 7 + Vite 8 + TypeScript (strict)**, jalan di `basename="/tugas/pertemuan-8"` sebagai workspace npm `@kxrumii/pertemuan-8`, dan hasil build-nya masuk ke `public/tugas/pertemuan-8/`.
+Ini website arsip musik. Di website ini ada vinyl 18 album yang bisa digeser, dibuka, lalu diputar lagu per lagu di atas turntable. Isinya 6 album Barat, 6 J-pop, dan 6 Indonesia. Aplikasinya dibangun dengan **React 19 + React Router 7 + Vite 8 + TypeScript (strict)**, jalan di `basename="/tugas/pertemuan-8"` sebagai workspace npm `@kxrumii/pertemuan-8`, dan hasil build-nya masuk ke `public/tugas/pertemuan-8/`.
 
 Alur dan tata letak halaman Archive kuambil dari rancangan A24 Film Library di a24.raviklaassens.com: satu jajaran diagonal, satu item jadi fokus, judulnya di kiri atas, lalu masuk ke detail. Bedanya, di sini isinya album, bukan film. Logo, teks, gambar, font, dan kode dari situs itu nggak kusalin. Semua data album datang dari API publik (lihat bagian Data dan API).
 
@@ -18,11 +18,11 @@ Alur dan tata letak halaman Archive kuambil dari rancangan A24 Film Library di a
 |---|---|
 | Loader | Hitungan 0 sampai 100 dari progres yang beneran terjadi: font, data album dari MusicBrainz, dan cover yang tampil pertama. Di 100, sleeve yang menunggu di tengah layar meluncur ke posisinya di jajaran, dan sleeve lain masuk dari luar layar. Elemennya sama, jadi nggak ada potongan. |
 | Archive `/` | Jajaran sleeve diagonal yang digeser pakai scroll, trackpad, drag, atau ←/→. Gerakannya kontinu (inersia + pegas), memakai fisika yang sama dengan spiral Task 7. Sleeve yang jadi fokus otomatis mengeluarkan vinyl-nya. Cuma sleeve fokus yang bisa di-hover: sleeve-nya menoleh sedikit ke kanan, vinyl berputar, sisa halaman meredup, lalu muncul catatan di sekelilingnya (nomor, tahun, format, genre, lagu featured). Klik sleeve lain = geser ke sleeve itu. Kiri atas cuma berisi judul album dan artisnya. |
-| Catalog `/catalog` | Daftar 18 album dengan pencarian, filter (wilayah, format, dekade), urutan, dan halaman (6 album per halaman). Pencariannya juga mencocokkan judul lagu, jadi "wildflower" memunculkan HIT ME HARD AND SOFT dengan keterangan "Track · WILDFLOWER". Semua parameternya tersimpan di URL. |
-| Detail `/catalog/:releaseId` | Turntable di kiri, liner notes di kanan (label, nomor katalog, pressing, jumlah pressing vinyl, durasi, genre, tracklist per sisi atau per disc). Tekan play atau klik lagu: tonearm turun, piringan berputar, dan tonearm bergeser ke dalam mengikuti posisi lagu di album. Piringan bisa di-drag memutar buat maju-mundur. Lagu yang lagi diputar tersimpan di URL (`?t=A5`). Warna halaman diambil dari cover album. |
-| Album berikutnya | Di dasar halaman detail ada album berikutnya. Terus scroll ke bawah buat mengisi ring-nya, dan begitu penuh album itu terbuka. Polanya sama dengan "next project" di Task 7. |
-| Pindah halaman | Sleeve yang diklik "terbang" ke posisinya di halaman detail lewat View Transitions API. Browser yang belum mendukung tetap pindah halaman biasa. |
-| Aksesibilitas | Semua kontrol bisa dipakai lewat keyboard, progress bar punya `role="slider"`, dan `prefers-reduced-motion` mematikan inersia, putaran, dan animasi masuk. |
+| Catalog `/catalog` | Daftar 18 album dengan pencarian, filter (bahasa, format, dekade), urutan, dan halaman (6 album per halaman). Pencariannya juga mencocokkan judul lagu, jadi "wildflower" memunculkan HIT ME HARD AND SOFT dengan keterangan "Track · WILDFLOWER". Semua parameternya tersimpan di URL. |
+| Detail `/catalog/:releaseId` | Turntable di kiri, liner notes di kanan (label, nomor katalog, pressing, jumlah pressing vinyl, durasi, genre, tracklist per sisi atau per disc). Tekan play atau klik lagu: tonearm turun, piringan berputar, dan tonearm bergeser ke dalam mengikuti posisi lagu di album. Piringan bisa di-drag memutar buat maju-mundur. Lagu yang lagi diputar tersimpan di URL (`?t=A5`). Warna halaman diambil dari cover album. Selama datanya masih dimuat, piringan berputar pelan, lampunya berkedip, dan tracklist menampilkan status loading. Begitu datanya datang, status itu keluar dan lagu-lagunya masuk satu per satu. |
+| Album berikutnya | Di dasar halaman detail ada album berikutnya. Terus scroll ke bawah buat mengisi ring-nya. Sambil ring terisi, vinyl album itu keluar dari sleeve-nya dan warnanya pelan-pelan menyebar. Begitu penuh, halaman naik keluar dan album itu "jatuh" ke turntable. Detailnya sudah diambil duluan, jadi biasanya langsung siap. Polanya sama dengan "next project" di Task 7. |
+| Pindah halaman | Semua perpindahan halaman nyambung, dari loader sampai album berikutnya. Antara Archive dan Catalog, cover album yang lagi kamu lihat terbang jadi barisnya di list (Catalog langsung membuka halaman tempat album itu ada) dan sebaliknya, lewat View Transitions API. Ke dan dari detail, halaman lama memudar cepat, lalu turntable naik, sleeve meluncur dari kiri, dan piringannya jatuh ke platter sambil berputar. Balik ke Archive, jajarannya meluncur masuk lagi dengan album terakhir sebagai fokus. Animasinya baru mulai setelah cover-nya siap, jadi nggak ada sleeve kosong. |
+| Aksesibilitas | Semua kontrol bisa dipakai lewat keyboard, progress bar punya `role="slider"`, dan `prefers-reduced-motion` mematikan inersia, putaran, transisi halaman, dan animasi masuk. |
 
 ## Penjelasan sesuai rubrik
 
@@ -46,7 +46,7 @@ Ada empat route di `src/App.tsx`, semuanya di bawah `RootLayout` (nav, loader, f
 | Local state | `ArchivePage` (sleeve fokus, sorotan hover), `SearchBar` (isi input sebelum dikirim), `Turntable` (posisi scrub), `InfoPanel` (judul yang sedang keluar/masuk) |
 | Global state (Context API) | `CrateContext` (daftar album, dipakai Archive, Catalog, Detail, dan loader), `LoaderContext` (fase loader, dibaca nav dan Archive), `PlayerContext` (lagu yang diputar, dibagi turntable, tracklist, dan transport) |
 | Server state | `useResource` mengelola status `loading`/`success`/`error`, data, dan coba ulang, dipakai buat daftar album (`CrateContext`) dan detail album (`useRelease`) |
-| URL state | `useCatalogParams` (`?q=&region=&type=&decade=&sort=&page=`), `useArchiveFocus` (`?r=` album yang difokuskan di Archive), `PlayerContext` (`?t=` lagu yang diputar) |
+| URL state | `useCatalogParams` (`?q=&lang=&type=&decade=&sort=&page=`), `useArchiveFocus` (`?r=` album yang difokuskan di Archive), `PlayerContext` (`?t=` lagu yang diputar) |
 | Form state | `SearchBar`: input controlled dengan validasi (kosong boleh; selain itu 2–60 karakter dan harus ada huruf/angka). Kalau nggak valid, pesannya muncul di bawah input dan pencarian nggak dikirim. |
 
 ### Data dan API
@@ -69,13 +69,15 @@ Ada empat route di `src/App.tsx`, semuanya di bawah `RootLayout` (nav, loader, f
 | `useAudioPlayer` | Satu elemen `<audio>` beserta status putarnya |
 | `useCoverPalette` | Ambil warna dominan cover lalu jadikan palet halaman detail |
 | `useNextRecord` | "Terus scroll ke album berikutnya" |
-| `useRecordNavigate` | Navigasi dengan View Transitions (sleeve terbang ke detail) |
+| `useTransitionNavigate` | Semua navigasi di dalam app: menentukan album acuan saat klik, cover yang terbang antara Archive dan Catalog, dan transisi ringan ke/dari detail |
+| `useImagesReady` | Menahan animasi masuk sampai cover yang terlihat selesai di-decode |
+| `useArrival` | Fase datangnya data di detail (loading, arriving, ready), buat animasi dari status loading ke tracklist |
 | `usePreload` | Progres loader dari font, data, dan cover |
 | `usePageTitle`, `useReducedMotion` | Judul tab dan preferensi reduced motion |
 
 ### Komponen reusable
 
-Ada 19 komponen di `src/components/`, antara lain `RecordSleeve` (sleeve + vinyl, dipakai di Archive dan album berikutnya), `SleeveArt` (cover dengan cadangan tipografi kalau gambar gagal), `StatusView`, `MetaList`, `SearchBar`, `FilterSelect`, `Pagination`, `ReleaseRow`, `Tracklist`, `Turntable`, `Transport`, `NextRecord`, dan `RecordNotes`.
+Ada 20 komponen di `src/components/`, antara lain `RecordSleeve` (sleeve + vinyl, dipakai di Archive dan album berikutnya), `SleeveArt` (cover dengan cadangan tipografi kalau gambar gagal), `StatusView`, `MetaList`, `SearchBar`, `FilterSelect`, `Pagination`, `ReleaseRow`, `Tracklist`, `Turntable`, `Transport`, `NextRecord`, `RecordNotes`, dan `TransitionLink` (link yang pindah halaman lewat transisi yang sama).
 
 ### Struktur folder
 
@@ -98,8 +100,8 @@ Pembagiannya: `services/` cuma ngurus ambil dan ubah data API, `utils/` berisi l
 
 ## Data dan kurasi
 
-- **Album** (`src/data/crate.ts`): ID MusicBrainz 18 album yang kupilih, urut Barat → J-pop → Indonesia. Urutan ini juga jadi "Archive order" di Catalog.
-- **Preview** (`scripts/curate-previews.ts` → `src/data/previews.ts`): skrip ini mencari album yang sama di iTunes (storefront US, JP, atau ID sesuai wilayah), lalu memasangkan tiap preview ke lagu MusicBrainz lewat judul, atau lewat urutan + durasi (selisih maksimal 3 detik) kalau judulnya beda bahasa. Lagu yang belum ketemu dicari satu per satu dengan syarat ketat (artis sama, judul sama, durasi cocok, bukan versi live atau remix). Hasilnya 250 dari 251 lagu punya preview. Cuma "Night Ambience" (NOAH) yang nggak ada.
+- **Album** (`src/data/crate.ts`): ID MusicBrainz 18 album yang kupilih, urut per bahasa lagunya: Inggris, Jepang, lalu Indonesia. Urutan ini juga jadi "Archive order" di Catalog.
+- **Preview** (`scripts/curate-previews.ts` → `src/data/previews.ts`): skrip ini mencari album yang sama di iTunes (storefront US, JP, atau ID sesuai bahasanya), lalu memasangkan tiap preview ke lagu MusicBrainz lewat judul, atau lewat urutan + durasi (selisih maksimal 3 detik) kalau judulnya beda bahasa. Lagu yang belum ketemu dicari satu per satu dengan syarat ketat (artis sama, judul sama, durasi cocok, bukan versi live atau remix). Hasilnya 250 dari 251 lagu punya preview. Cuma "Night Ambience" (NOAH) yang nggak ada.
 - **Kenapa bukan YouTube:** awalnya player-nya pakai embed YouTube. Waktu kucek di browser, 183 dari 189 video lagu ditolak dengan error 150, artinya label melarang lagunya diputar di situs lain. Jadi aku pindah ke preview iTunes yang memang boleh diputar langsung.
 - **Lagu featured** (`scripts/featured-tracks.ts`): tiap album punya satu lagu yang paling banyak didengar. Sumbernya peringkat popularitas lagu di Deezer. NOAH dan d'Masiv nggak ada di Deezer, jadi untuk dua album itu kupakai jumlah penonton terbanyak di playlist album resminya di YouTube. Lagu featured jadi lagu pertama yang diputar saat kamu menekan play.
 
@@ -107,12 +109,13 @@ Kedua skrip dijalankan dari folder ini, misalnya `node scripts/curate-previews.t
 
 ## Tes
 
-Ada 37 tes yang lulus (`node --test`).
+Ada 43 tes yang lulus (`node --test`).
 
 - **Jajaran tanpa overlap:** pose tiap sleeve dihitung di `utils/rowPose.ts`, dan tes memastikan dua sleeve bertetangga nggak pernah bersentuhan di 1.100 posisi, baik saat diam maupun saat di-hover (sleeve menoleh + vinyl keluar penuh).
 - **Fisika:** pegas konvergen, inersia meluruh, ujung daftar "melar", normalisasi wheel.
 - **Catalog:** parsing URL, search (termasuk judul lagu), filter, sort, pagination.
 - **Form:** validasi pencarian.
+- **Transisi:** arah gerak antarhalaman, album acuan, dan tujuan yang dilengkapi (Archive ke album itu, Catalog ke halaman barisnya) di `utils/transition.ts`.
 - **Data:** mapper MusicBrainz memakai fixture JSON asli, pemilihan pressing, nomor lagu multi-disc, pencocokan preview, dan tiap lagu featured benar-benar ada di tracklist albumnya.
 - **Player dan warna:** helper seek/scrub, serta palet dari cover yang kontras teksnya minimal 7:1 dan aksennya minimal 4,5:1.
 

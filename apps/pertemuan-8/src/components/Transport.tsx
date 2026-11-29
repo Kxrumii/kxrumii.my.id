@@ -2,12 +2,13 @@ import { useRef, type CSSProperties } from 'react';
 import { usePlayer } from '../context/PlayerContext';
 import { playedFraction, seekTarget } from '../utils/player';
 import { formatDuration } from '../utils/format';
+import { enterIndex } from '../utils/transition';
 
 /**
  * Kontrol putar: lagu sekarang, prev / play-pause / next, progress yang bisa di-seek, waktu, tautan
  * "Listen in full" ke Apple Music, dan pesan kalau preview gagal dimuat.
  */
-export function Transport() {
+export function Transport({ cueing = false, enter = 0 }: { cueing?: boolean; enter?: number }) {
   const { tracks, current, playing, started, snapshot, toggle, next, prev, seek, stalled } = usePlayer();
   const bar = useRef<HTMLDivElement>(null);
   const track = current === null ? null : tracks[current];
@@ -20,10 +21,10 @@ export function Transport() {
   };
 
   return (
-    <div className="transport">
+    <div className="transport" data-enter="" style={enterIndex(enter)}>
       <p className="transport__now" aria-live="polite">
         <span className="mono">{track ? (track.side ? `Side ${track.side} · ${track.number}` : `Track ${track.number}`) : 'Needle up'}</span>
-        <strong>{track ? track.title : 'Pick a track, or drop the needle'}</strong>
+        <strong>{track ? track.title : cueing ? 'Cueing the record…' : 'Pick a track, or drop the needle'}</strong>
       </p>
       <div className="transport__buttons">
         <button type="button" className="transport__button" onClick={prev} disabled={!started} aria-label="Previous track">

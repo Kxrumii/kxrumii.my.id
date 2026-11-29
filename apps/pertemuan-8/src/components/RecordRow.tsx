@@ -7,8 +7,6 @@ interface RecordRowProps {
   releases: readonly ReleaseSummary[];
   /** Sleeve fokus (indeks bulat terdekat dari posisi engine). */
   active: number;
-  /** Sorotan hover sedang penuh. */
-  hovering: boolean;
   motion: ReturnType<typeof useRowMotion>;
   onOpen: (index: number, source: Element) => void;
 }
@@ -21,8 +19,12 @@ interface RecordRowProps {
  * - klik sleeve lain = geser jajaran ke sleeve itu;
  * - layar sentuh: tap pertama di fokus menyorot, tap kedua membuka.
  */
-export function RecordRow({ releases, active, hovering, motion, onOpen }: RecordRowProps) {
+export function RecordRow({ releases, active, motion, onOpen }: RecordRowProps) {
   const pointerType = useRef('mouse');
+  // Sleeve fokus yang sudah disorot lewat tap pertama. Sengaja nggak memakai status sorotan engine: tiap
+  // sentuhan baru dianggap awal drag dan mematikan sorotan, jadi saat `click` tiba sorotannya selalu mati
+  // dan tap kedua nggak pernah membuka.
+  const armed = useRef<number | null>(null);
 
   return (
     <ul className="row">
@@ -51,14 +53,19 @@ export function RecordRow({ releases, active, hovering, motion, onOpen }: Record
                   motion.goTo(index);
                   return;
                 }
-                if (pointerType.current !== 'mouse' && !hovering) {
+                // Layar sentuh: tap pertama menyorot, tap berikutnya di sleeve yang sama membuka.
+                // Keyboard (Enter, `detail` 0) dan mouse langsung membuka.
+                const touch = pointerType.current !== 'mouse' && event.detail !== 0;
+                if (touch && armed.current !== index) {
+                  armed.current = index;
                   motion.setHover(true);
                   return;
                 }
+                armed.current = null;
                 onOpen(index, event.currentTarget);
               }}
             >
-              <RecordSleeve id={release.id} title={release.title} artist={release.artist} size={500} />
+              <RecordSleeve id={release.id} title={release.title} artist={release.artist} size={500} heroId={release.id} />
             </a>
           </li>
         );

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { coverUrl, type CoverSize } from '../services/coverArt';
 import { SleeveArt } from './SleeveArt';
 
@@ -11,8 +10,8 @@ interface RecordSleeveProps {
   out?: boolean;
   /** Piringan keluar saat sleeve di-hover (kartu "album berikutnya"). */
   hoverOut?: boolean;
-  /** Nama view transition, buat sleeve yang "terbang" antar-halaman. */
-  transitionName?: string;
+  /** MBID kalau sleeve ini bisa jadi titik awal/akhir sleeve yang terbang antarhalaman. */
+  heroId?: string;
   className?: string;
 }
 
@@ -21,12 +20,11 @@ interface RecordSleeveProps {
  * mengubah transform/opacity satu lapisan: `vinyl` (geser keluar), `disc` (putar), `sheen` (pantulan
  * cahaya yang diam), dan `shade` (overlay gelap untuk sleeve yang nggak disorot).
  */
-export function RecordSleeve({ id, title, artist, size = 500, out = false, hoverOut = false, transitionName, className = '' }: RecordSleeveProps) {
+export function RecordSleeve({ id, title, artist, size = 500, out = false, hoverOut = false, heroId, className = '' }: RecordSleeveProps) {
   return (
     <div
       className={`record${out ? ' is-out' : ''}${hoverOut ? ' is-hover-out' : ''} ${className}`}
-      style={transitionName ? ({ viewTransitionName: transitionName } as CSSProperties) : undefined}
-      data-record-hero={transitionName ? '' : undefined}
+      data-hero-id={heroId}
     >
       <div className="record__vinyl" aria-hidden="true">
         <div className="record__disc">

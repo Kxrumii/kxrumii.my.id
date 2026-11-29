@@ -9,7 +9,8 @@ import { crate } from '../data/crate';
 import { useCatalogParams } from '../hooks/useCatalogParams';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { errorMessage } from '../services/http';
-import { decadeOptions, matchingTrack, queryCatalog, REGION_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
+import { enterIndex } from '../utils/transition';
+import { decadeOptions, matchingTrack, queryCatalog, LANGUAGE_OPTIONS, SORT_OPTIONS, TYPE_OPTIONS } from '../utils/catalog';
 
 /** Catalog: semua rilisan dengan search, filter, sort, dan pagination di URL. */
 export function CatalogPage() {
@@ -25,13 +26,13 @@ export function CatalogPage() {
 
   return (
     <section className="index-page">
-      <header className="page-head">
+      <header className="page-head" data-enter="" style={enterIndex(0)}>
         <h1 className="page-title">Catalog</h1>
       </header>
 
-      <div className="controls">
+      <div className="controls" data-enter="" style={enterIndex(1)}>
         <SearchBar value={params.q} onSearch={onSearch} />
-        <FilterSelect label="Region" value={params.region} options={REGION_OPTIONS} onChange={(region) => update({ region })} />
+        <FilterSelect label="Language" value={params.language} options={LANGUAGE_OPTIONS} onChange={(language) => update({ language })} />
         <FilterSelect label="Format" value={params.type} options={TYPE_OPTIONS} onChange={(type) => update({ type })} />
         <FilterSelect
           label="Decade"
@@ -43,7 +44,7 @@ export function CatalogPage() {
       </div>
 
       {status === 'loading' && (
-        <StatusView kind="loading" title="Loading the catalog…" message={`Fetching ${crate.length} records from MusicBrainz.`}>
+        <StatusView enter={2} kind="loading" title="Loading the catalog…" message={`Fetching ${crate.length} records from MusicBrainz.`}>
           <ul className="skeleton-list" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => <li key={i} />)}
           </ul>
@@ -52,6 +53,7 @@ export function CatalogPage() {
 
       {status === 'error' && (
         <StatusView
+          enter={2}
           kind="error"
           title="The catalog could not be loaded."
           message={errorMessage(error)}
@@ -61,6 +63,7 @@ export function CatalogPage() {
 
       {status === 'success' && result.total === 0 && (
         <StatusView
+          enter={2}
           kind="empty"
           title="No records match."
           message={params.q ? `Nothing matches “${params.q}”. Try another word or loosen the filters.` : 'Try loosening the filters.'}
@@ -70,7 +73,7 @@ export function CatalogPage() {
 
       {status === 'success' && result.total > 0 && (
         <>
-          <div className="result-bar">
+          <div className="result-bar" data-enter="" style={enterIndex(2)}>
             <p role="status">
               Showing {result.start}–{result.start + result.items.length - 1} of {result.total} records
               {isFiltered && ' (filtered)'}
@@ -80,11 +83,18 @@ export function CatalogPage() {
             )}
           </div>
           <ul className="release-list">
-            {result.items.map((release) => (
-              <ReleaseRow key={release.id} release={release} total={releases.length} track={matchingTrack(release, params.q)} />
+            {result.items.map((release, index) => (
+              <ReleaseRow
+                key={release.id}
+                release={release}
+                total={releases.length}
+                track={matchingTrack(release, params.q)}
+                enter={3 + index}
+              />
             ))}
           </ul>
           <Pagination
+            enter={3 + result.items.length}
             page={result.page}
             totalPages={result.totalPages}
             onChange={(page) => {

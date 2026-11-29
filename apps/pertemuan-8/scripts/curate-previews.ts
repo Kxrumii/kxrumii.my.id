@@ -42,7 +42,7 @@ const OUT = new URL('../src/data/previews.ts', import.meta.url);
 const MB = 'https://musicbrainz.org/ws/2';
 const ITUNES = 'https://itunes.apple.com';
 const HEADERS = { 'User-Agent': 'paw-music-archive-curation/1.0 ( local script )', Accept: 'application/json' };
-const COUNTRY = { west: 'US', jp: 'JP', id: 'ID' } as const;
+const COUNTRY = { en: 'US', ja: 'JP', id: 'ID' } as const;
 const GAP_MS = { mb: 1150, itunes: 3100 } as const;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const lastCall = { mb: 0, itunes: 0 };
@@ -140,7 +140,7 @@ function pair(tracks: readonly Track[], songs: readonly Song[]): Map<number, Son
 
 interface Report {
   id: string;
-  region: string;
+  language: string;
   title: string;
   artist: string;
   tracks: number;
@@ -159,10 +159,10 @@ async function curate(entry: (typeof crate)[number]): Promise<Report> {
   const tracks = mapTracks(release, entry.featuredTrack ?? null);
   const artist = artistCreditText(group['artist-credit']);
   const title = entry.edition ?? group.title;
-  const country = COUNTRY[entry.region];
+  const country = COUNTRY[entry.language];
   const report: Report = {
     id: entry.id,
-    region: entry.region,
+    language: entry.language,
     title,
     artist,
     tracks: tracks.length,
@@ -268,11 +268,11 @@ for (const entry of crate) {
     const report = await curate(entry);
     reports.push(report);
     const status = report.previews ? `${report.matched}/${report.tracks}` : 'NO ALBUM';
-    console.log(`${entry.region.padEnd(4)} ${status.padEnd(9)} ${report.artist} — ${report.title}  [${report.collection ?? '—'}]`);
+    console.log(`${entry.language.padEnd(4)} ${status.padEnd(9)} ${report.artist} — ${report.title}  [${report.collection ?? '—'}]`);
     if (report.unmatched.length && report.previews) console.log(`       unmatched: ${report.unmatched.join(' | ')}`);
     if (report.searched.length) console.log(`       searched: ${report.searched.join(' | ')}`);
   } catch (error) {
-    console.log(`${entry.region.padEnd(4)} ERROR     ${entry.id}: ${(error as Error).message}`);
+    console.log(`${entry.language.padEnd(4)} ERROR     ${entry.id}: ${(error as Error).message}`);
   }
 }
 

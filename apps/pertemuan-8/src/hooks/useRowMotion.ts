@@ -4,6 +4,7 @@ import {
   clamp,
   decay,
   MAX_VELOCITY,
+  RECORD_SPIN_DEG_PER_S,
   normalizeWheel,
   rubberBand,
   SNAP_BELOW,
@@ -32,10 +33,8 @@ const DRAG_FLING = 0.55;
 const MAX_DRAG_VELOCITY = 5;
 const HOVER_STIFFNESS = 150;
 const HOVER_DAMPING = 22;
-/** Kecepatan putar (°/detik): ±27 rpm, sedikit lebih pelan dari 33⅓ supaya terasa tenang. */
-const SPIN_DEG_PER_S = 160;
 const SPIN_UP_RATE = 2.2;
-/** Perlambatan saat hover selesai (°/s²): ±0,7 detik dari 33⅓ rpm sampai diam. */
+/** Perlambatan saat hover selesai (°/s²): ±0,4 detik dari kecepatan penuh sampai diam. */
 const SPIN_DOWN_ACCEL = 300;
 const VEIL_MAX = 0.72;
 const SETTLE_DELAY_MS = 300;
@@ -249,14 +248,14 @@ export function useRowMotion(options: RowMotionOptions) {
       opts.current.onHoverChange(hoverOn);
     }
 
-    // 3. Putaran vinyl: naik pelan ke 33⅓ rpm, lalu melambat dengan perlambatan tetap sampai diam
+    // 3. Putaran vinyl: naik pelan ke kecepatan penuh, lalu melambat dengan perlambatan tetap sampai diam
     //    (berhenti di sudut mana pun, seperti piringan asli).
     if (hoverOn && !opts.current.reducedMotion) {
       if (st.omega === 0 && st.spinIndex !== nearest()) {
         st.spinIndex = nearest();
         st.angle = 0;
       }
-      st.omega = approach(st.omega, SPIN_DEG_PER_S, dt, SPIN_UP_RATE);
+      st.omega = approach(st.omega, RECORD_SPIN_DEG_PER_S, dt, SPIN_UP_RATE);
       st.angle = (st.angle + st.omega * dt) % 360;
     } else if (st.omega > 0) {
       st.omega = Math.max(0, st.omega - SPIN_DOWN_ACCEL * dt);

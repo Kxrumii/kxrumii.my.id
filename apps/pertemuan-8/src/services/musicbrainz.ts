@@ -76,4 +76,13 @@ export function peekReleaseDetail(id: string): ReleaseDetail | undefined {
   return mapReleaseDetail(group, release, entry, order, previews[id]);
 }
 
+/**
+ * Ambil detail lebih dulu (mis. album berikutnya, atau sleeve yang sedang disorot) supaya halamannya
+ * langsung siap saat dibuka. Ikut antrean rate limit dan dedupe request yang sama; gagal diabaikan.
+ */
+export function prefetchReleaseDetail(id: string | undefined): void {
+  if (!id || peekReleaseDetail(id)) return;
+  fetchReleaseDetail(id).catch(() => undefined);
+}
+
 export const musicBrainzReleaseUrl = (id: string) => `https://musicbrainz.org/release-group/${id}`;
