@@ -13,8 +13,12 @@ interface ListViewProps {
 }
 
 const FOLLOW = 0.18;
-/** Jeda sebelum preview disembunyikan setelah keluar dari judul: cukup buat pindah ke judul sebelahnya. */
-const HIDE_DELAY_MS = 90;
+/**
+ * Lama preview tetap tampil (dan tetap mengikuti kursor) setelah pointer keluar dari judul. Cukup buat gerakan
+ * melengkung ke judul lain tanpa preview hilang atau tertahan; kalau nggak masuk judul lagi, preview mengecil
+ * dan hilang.
+ */
+const HIDE_DELAY_MS = 600;
 /** Lama animasi sembunyi (harus sama dengan transisi `.list-preview-inner` di works.css). */
 const HIDE_MS = 380;
 
@@ -23,7 +27,7 @@ const HIDE_MS = 380;
  * mengikuti kursor (cuma di perangkat pointer; pas reduced motion cover diam di tempat). Gaya rujukan:
  * - preview muncul dengan membesar dari kecil;
  * - pindah ke judul lain, cover baru membesar di atas cover lama sampai menutupinya (tumpukan layer);
- * - keluar dari judul, preview mengecil dan hilang, nggak menempel sampai judul berikutnya.
+ * - keluar dari judul, preview tetap mengikuti kursor sebentar (HIDE_DELAY_MS), lalu mengecil dan hilang.
  */
 export function ListView({ works }: ListViewProps) {
   const reducedMotion = useReducedMotion();
@@ -36,9 +40,6 @@ export function ListView({ works }: ListViewProps) {
   const hideTimer = useRef(0);
   const clearTimer = useRef(0);
   const following = stack.length > 0;
-  // Begitu pointer keluar dari judul, preview diam di tempat (termasuk saat mengecil keluar), jadi nggak
-  // ikut terseret ke arah kursor pergi. Masuk judul lagi = mengikuti lagi.
-  const tracking = useRef(false);
 
   // Cover semua karya dimuat duluan, biar layer yang membesar nggak kosong.
   useEffect(() => {
@@ -68,7 +69,7 @@ export function ListView({ works }: ListViewProps) {
     const tick = () => {
       const el = preview.current;
       if (!el) return;
-      const k = reducedMotion || !p.placed ? 1 : tracking.current ? FOLLOW : 0;
+      const k = reducedMotion || !p.placed ? 1 : FOLLOW;
       p.x += (target.current.x - p.x) * k;
       p.y += (target.current.y - p.y) * k;
       p.placed = true;
@@ -85,7 +86,6 @@ export function ListView({ works }: ListViewProps) {
   if (works.length === 0) return <p className="empty">No works yet.</p>;
 
   const show = (index: number) => {
-    tracking.current = true;
     window.clearTimeout(hideTimer.current);
     window.clearTimeout(clearTimer.current);
     nextKey.current += 1;
@@ -95,7 +95,6 @@ export function ListView({ works }: ListViewProps) {
   };
 
   const hide = (delay: number) => {
-    tracking.current = false;
     window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
       setVisible(false);
@@ -113,7 +112,7 @@ export function ListView({ works }: ListViewProps) {
       onPointerMove={(event) => {
         target.current = { x: event.clientX, y: event.clientY };
       }}
-      onPointerLeave={() => hide(0)}
+      onPointerLeave={() => hide(HIDE_DELAY_MS)}
     >
       <ol className="list-items">
         {works.map((work, index) => (
