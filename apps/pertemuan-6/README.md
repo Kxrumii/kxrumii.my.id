@@ -10,6 +10,18 @@ Task Manager punya dua mode tampilan yang selalu sinkron karena pakai satu store
 
 ---
 
+## Screenshot
+
+Data di screenshot ini contoh tugas yang kumasukkan sendiri.
+
+| Mode Daftar | Mode Orbit |
+|:---:|:---:|
+| ![Daftar tugas dua kolom dengan filter status, pencarian, checkbox, Edit, dan Hapus](docs/screenshots/daftar.webp) | ![Kartu tugas tersebar di Orbital Stage](docs/screenshots/orbit.webp) |
+| **Reader Dialog** | **Form tambah: validasi** |
+| ![Detail satu tugas di Reader Dialog dengan tombol Tandai selesai, Edit, dan Hapus](docs/screenshots/reader.webp) | ![Form Tambah tugas menampilkan pesan "wajib diisi" pada judul dan mata kuliah](docs/screenshots/form-validasi.webp) |
+
+---
+
 ## Fitur utama
 
 - Brand `Task Manager`: header utama menampilkan brand `Task Manager` yang nyambung ke Portal Tugas (`/tugas/`). Halaman dokumentasi tetap pakai label akademik `DOKUMENTASI · PERTEMUAN 06`.

@@ -11,7 +11,7 @@ Alur dan tata letak halaman Archive kuambil dari rancangan A24 Film Library di a
 ## Screenshot
 
 | Archive | Archive saat di-hover |
-|---|---|
+|:---:|:---:|
 | ![Jajaran piringan di halaman Archive](docs/screenshots/archive.webp) | ![Sleeve fokus disorot, vinyl berputar, detail muncul di sekelilingnya](docs/screenshots/archive-hover.webp) |
 | **Catalog: cari judul lagu** | **Detail: turntable saat memutar** |
 | ![Pencarian "wildflower" menemukan HIT ME HARD AND SOFT](docs/screenshots/catalog-search.webp) | ![Turntable memutar WILDFLOWER, warna halaman mengikuti cover](docs/screenshots/detail-playing.webp) |
@@ -132,9 +132,9 @@ npm run build --workspace=@kxrumii/pertemuan-8
 npm run dev:t8
 ```
 
-**Deploy (Nginx):** aplikasi ini SPA dengan `basename`, jadi butuh fallback:
+**Deploy (Nginx):** aplikasi ini SPA dengan `basename`, jadi butuh fallback. Config lengkapnya ada di [`docs/deployment/nginx-spa-fallback.conf`](../../docs/deployment/nginx-spa-fallback.conf).
 
 ```nginx
 location = /tugas/pertemuan-8 { return 301 /tugas/pertemuan-8/; }
-location /tugas/pertemuan-8/ { try_files $uri $uri/ /tugas/pertemuan-8/index.html; }
+location ^~ /tugas/pertemuan-8/ { try_files $uri $uri/ /tugas/pertemuan-8/index.html; }
 ```
