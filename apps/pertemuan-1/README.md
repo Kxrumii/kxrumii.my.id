@@ -11,7 +11,7 @@ Halamannya punya tiga bagian (perkenalan, profil diri, dan jadwal kuliah semeste
 ## Screenshot
 
 | Perkenalan | Profil diri |
-|---|---|
+|:---:|:---:|
 | ![Bagian perkenalan dengan judul "Salam kenal, aku Fahri."](docs/screenshots/perkenalan.webp) | ![Bagian profil diri dengan foto dan biodata singkat](docs/screenshots/profil.webp) |
 | **Jadwal semester 5** | **Tema gelap** |
 | ![Tabel mata kuliah semester 5](docs/screenshots/jadwal.webp) | ![Tabel jadwal yang sama dalam tema gelap](docs/screenshots/tema-gelap.webp) |

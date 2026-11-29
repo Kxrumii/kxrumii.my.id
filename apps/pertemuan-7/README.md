@@ -9,7 +9,7 @@ Ini showreel-ku sebagai editor, tempat aku nunjukin karya editan. Ada galeri **s
 ## Screenshot
 
 | Spiral | List saat di-hover |
-|---|---|
+|:---:|:---:|
 | ![Kartu karya di heliks spiral dengan caption karya aktif di kiri bawah](docs/screenshots/spiral.webp) | ![Daftar judul karya dengan sampul muncul di belakang judul yang di-hover](docs/screenshots/list.webp) |
 | **Halaman karya** | **Menu** |
 | ![Halaman Love Letter From Violet Evergarden dengan preview video dan tombol play](docs/screenshots/proyek.webp) | ![Panel menu putih berisi works, about, dan ikon sosial](docs/screenshots/menu.webp) |

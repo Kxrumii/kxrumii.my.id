@@ -3,7 +3,7 @@
 [![CI](https://github.com/Kxrumii/kxrumii.my.id/actions/workflows/ci.yml/badge.svg)](https://github.com/Kxrumii/kxrumii.my.id/actions/workflows/ci.yml) ![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)
 
 | [Pertemuan 01: Profil Diri](https://kxrumii.my.id/tugas/pertemuan-1/) | [Pertemuan 06: Task Manager](https://kxrumii.my.id/tugas/pertemuan-6/) |
-|---|---|
+|:---:|:---:|
 | [![Halaman profil diri Task 1](docs/screenshots/pertemuan-1.webp)](https://kxrumii.my.id/tugas/pertemuan-1/) | [![Task Manager Task 6 dalam mode Daftar](docs/screenshots/pertemuan-6.webp)](https://kxrumii.my.id/tugas/pertemuan-6/) |
 | [**Pertemuan 07: Showreel**](https://kxrumii.my.id/tugas/pertemuan-7/) | [**Pertemuan 08: Music Archive**](https://kxrumii.my.id/tugas/pertemuan-8/) |
 | [![Showreel Task 7 dalam tampilan spiral](docs/screenshots/pertemuan-7.webp)](https://kxrumii.my.id/tugas/pertemuan-7/) | [![Halaman Archive Task 8 dengan jajaran album](docs/screenshots/pertemuan-8.webp)](https://kxrumii.my.id/tugas/pertemuan-8/) |

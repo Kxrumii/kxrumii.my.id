@@ -11,7 +11,7 @@ Alur dan tata letak halaman Archive kuambil dari rancangan A24 Film Library di a
 ## Screenshot
 
 | Archive | Archive saat di-hover |
-|---|---|
+|:---:|:---:|
 | ![Jajaran piringan di halaman Archive](docs/screenshots/archive.webp) | ![Sleeve fokus disorot, vinyl berputar, detail muncul di sekelilingnya](docs/screenshots/archive-hover.webp) |
 | **Catalog: cari judul lagu** | **Detail: turntable saat memutar** |
 | ![Pencarian "wildflower" menemukan HIT ME HARD AND SOFT](docs/screenshots/catalog-search.webp) | ![Turntable memutar WILDFLOWER, warna halaman mengikuti cover](docs/screenshots/detail-playing.webp) |
