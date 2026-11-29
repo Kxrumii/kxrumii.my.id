@@ -132,9 +132,9 @@ npm run build --workspace=@kxrumii/pertemuan-8
 npm run dev:t8
 ```
 
-**Deploy (Nginx):** aplikasi ini SPA dengan `basename`, jadi butuh fallback:
+**Deploy (Nginx):** aplikasi ini SPA dengan `basename`, jadi butuh fallback. Config lengkapnya ada di [`docs/deployment/nginx-spa-fallback.conf`](../../docs/deployment/nginx-spa-fallback.conf).
 
 ```nginx
 location = /tugas/pertemuan-8 { return 301 /tugas/pertemuan-8/; }
-location /tugas/pertemuan-8/ { try_files $uri $uri/ /tugas/pertemuan-8/index.html; }
+location ^~ /tugas/pertemuan-8/ { try_files $uri $uri/ /tugas/pertemuan-8/index.html; }
 ```

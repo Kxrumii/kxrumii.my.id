@@ -8,6 +8,14 @@ Ini tugas pertama PAW: halaman profil diri satu halaman yang kutulis dengan HTML
 
 Halamannya punya tiga bagian (perkenalan, profil diri, dan jadwal kuliah semester 5 dalam bentuk tabel) plus footer berisi tautan sosial. Navigasi samping ada di desktop, header ringkas di layar kecil, dan tema terang atau gelap bisa diganti lewat tombol di navigasi. Pilihan tema disimpan di `localStorage`, dan kalau belum ada pilihan, halaman ngikutin tema sistem.
 
+## Screenshot
+
+| Perkenalan | Profil diri |
+|---|---|
+| ![Bagian perkenalan dengan judul "Salam kenal, aku Fahri."](docs/screenshots/perkenalan.webp) | ![Bagian profil diri dengan foto dan biodata singkat](docs/screenshots/profil.webp) |
+| **Jadwal semester 5** | **Tema gelap** |
+| ![Tabel mata kuliah semester 5](docs/screenshots/jadwal.webp) | ![Tabel jadwal yang sama dalam tema gelap](docs/screenshots/tema-gelap.webp) |
+
 ## Teknologi
 
 - HTML5 dengan elemen semantik (`header`, `nav`, `main`, `section`, `footer`, `figure`, `table`).
