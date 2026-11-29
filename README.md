@@ -1,5 +1,7 @@
 # kxrumii.my.id
 
+[![CI](https://github.com/Kxrumii/kxrumii.my.id/actions/workflows/ci.yml/badge.svg)](https://github.com/Kxrumii/kxrumii.my.id/actions/workflows/ci.yml) ![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white) ![GSAP](https://img.shields.io/badge/GSAP-3-88CE02?logo=greensock&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)
+
 Ini website pribadiku. Isinya profil, eksperimen-eksperimen kecil, dan tugas kuliah yang aku kerjain sambil belajar. Dibikin pakai Astro dan terus kutambah-tambah seiring aku nemu hal baru.
 
 Di repo yang sama ada juga aplikasi untuk mata kuliah Pengembangan Aplikasi Web (PAW). Tiap tugas kupisah supaya bisa pakai teknologi dan konfigurasi yang cocok buat masing-masing.
@@ -14,12 +16,12 @@ Website personal yang dibangun dengan Astro, Tailwind CSS, dan GSAP. Di sini ada
 
 ### Tugas PAW
 
-| Pertemuan | Teknologi | Isi |
-|---|---|---|
-| 01 | HTML5, Tailwind CSS | Halaman profil diri dengan HTML5 semantik |
-| 06 | TypeScript, Vite | Aplikasi pengelola daftar tugas kuliah |
-| 07 | React, TypeScript, Vite | Showreel karya editku (spiral dan list) |
-| 08 | React Router, TypeScript, Vite | Music Archive: katalog piringan hitam dengan pemutar album |
+| Pertemuan | Teknologi | Isi | Tautan |
+|---|---|---|---|
+| 01 | HTML5, Tailwind CSS | Halaman profil diri dengan HTML5 semantik | [README](apps/pertemuan-1/README.md) · [Demo](https://kxrumii.my.id/tugas/pertemuan-1/) |
+| 06 | TypeScript, Vite | Aplikasi pengelola daftar tugas kuliah | [README](apps/pertemuan-6/README.md) · [Demo](https://kxrumii.my.id/tugas/pertemuan-6/) |
+| 07 | React, TypeScript, Vite | Showreel karya editku (spiral dan list) | [README](apps/pertemuan-7/README.md) · [Demo](https://kxrumii.my.id/tugas/pertemuan-7/) |
+| 08 | React Router, TypeScript, Vite | Music Archive: katalog piringan hitam dengan pemutar album | [README](apps/pertemuan-8/README.md) · [Demo](https://kxrumii.my.id/tugas/pertemuan-8/) |
 
 Source code tiap tugas ada di folder `apps/` masing-masing.
 
