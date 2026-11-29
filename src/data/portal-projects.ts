@@ -61,12 +61,12 @@ export const portalProjects: PortalProject[] = [
     number: '08',
     href: '/tugas/pertemuan-8/',
     transitionPage: 'task-8',
-    canvasFallback: '#10110f',
+    canvasFallback: '#0d0c0a',
     title: { id: 'Arsip Musik', en: 'Music Archive' },
     category: { id: '[Vinyl · React Router]', en: '[Vinyl · React Router]' },
     previews: [
-      { key: 'music-archive', altId: 'Halaman arsip musik', altEn: 'Music archive page preview' },
-      { key: 'music-release', altId: 'Detail album dan vinyl', altEn: 'Album and vinyl detail preview' },
+      { key: 'music-archive', altId: 'Jajaran piringan di halaman arsip musik', altEn: 'Record row on the music archive page', image: '/portal/previews/music-archive.webp' },
+      { key: 'music-release', altId: 'Pemutar album dengan turntable', altEn: 'Album player with a turntable', image: '/portal/previews/music-release.webp' },
     ],
   },
 ];

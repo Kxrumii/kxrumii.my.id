@@ -1,11 +1,17 @@
-import { Link } from 'react-router';
+import { TransitionLink } from '../components/TransitionLink';
+import { StatusView } from '../components/StatusView';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NotFoundPage() {
+  usePageTitle('404');
   return (
-    <section className="detail-card">
-      <p className="eyebrow">404 / NOT FOUND</p>
-      <h1>Halaman tidak ditemukan.</h1>
-      <Link to="/">Kembali ke overview</Link>
-    </section>
+    <div className="notfound" data-enter="">
+      <StatusView
+        kind="empty"
+        title="This page is not on the shelf."
+        message="The link may be mistyped, or the record has moved."
+        action={<TransitionLink to="/" className="cta cta--small">Back to the archive</TransitionLink>}
+      />
+    </div>
   );
 }
