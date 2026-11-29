@@ -3,7 +3,8 @@ import { playSound } from '../audio/sound';
 import { categoryLabel } from '../data/works';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { Work } from '../types';
-import { workNumber } from '../utils/works';
+import { pushLayer, settleLayers, topIndex, type PreviewLayer } from '../utils/previewStack';
+import { coverImage, workNumber } from '../utils/works';
 import { TransitionLink } from './TransitionLink';
 import { WorkCover } from './WorkCover';
 
@@ -12,23 +13,57 @@ interface ListViewProps {
 }
 
 const FOLLOW = 0.18;
+/**
+ * Lama preview tetap tampil (dan tetap mengikuti kursor) setelah pointer keluar dari judul. Cukup buat gerakan
+ * melengkung ke judul lain tanpa preview hilang atau tertahan; kalau nggak masuk judul lagi, preview mengecil
+ * dan hilang.
+ */
+const HIDE_DELAY_MS = 600;
+/** Lama animasi sembunyi (harus sama dengan transisi `.list-preview-inner` di works.css). */
+const HIDE_MS = 380;
 
 /**
- * Karya sebagai judul besar di tengah. Hover satu judul meredupkan yang lain dan menampilkan cover-nya, yang
- * mengikuti kursor (cuma di perangkat pointer; pas reduced motion cover diam di tempat).
+ * Karya sebagai judul besar di tengah. Hover satu judul meredupkan yang lain dan memunculkan cover-nya, yang
+ * mengikuti kursor (cuma di perangkat pointer; pas reduced motion cover diam di tempat). Gaya rujukan:
+ * - preview muncul dengan membesar dari kecil;
+ * - pindah ke judul lain, cover baru membesar di atas cover lama sampai menutupinya (tumpukan layer);
+ * - keluar dari judul, preview tetap mengikuti kursor sebentar (HIDE_DELAY_MS), lalu mengecil dan hilang.
  */
 export function ListView({ works }: ListViewProps) {
   const reducedMotion = useReducedMotion();
-  const [hovered, setHovered] = useState<number | null>(null);
+  const [stack, setStack] = useState<readonly PreviewLayer[]>([]);
+  const [visible, setVisible] = useState(false);
   const preview = useRef<HTMLDivElement>(null);
   const target = useRef({ x: 0, y: 0 });
   const position = useRef({ x: 0, y: 0, raf: 0, placed: false });
+  const nextKey = useRef(0);
+  const hideTimer = useRef(0);
+  const clearTimer = useRef(0);
+  const following = stack.length > 0;
 
+  // Cover semua karya dimuat duluan, biar layer yang membesar nggak kosong.
+  useEffect(() => {
+    for (const work of works) {
+      const src = coverImage(work);
+      if (src) new Image().src = src;
+    }
+  }, [works]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(hideTimer.current);
+      window.clearTimeout(clearTimer.current);
+    },
+    [],
+  );
+
+  // Preview mengikuti kursor selama tampil; loop-nya jalan selama masih ada isi (termasuk saat mengecil keluar).
   useEffect(() => {
     const p = position.current;
-    if (hovered === null) {
+    if (!following) {
       cancelAnimationFrame(p.raf);
       p.raf = 0;
+      p.placed = false;
       return;
     }
     const tick = () => {
@@ -46,11 +81,30 @@ export function ListView({ works }: ListViewProps) {
       cancelAnimationFrame(p.raf);
       p.raf = 0;
     };
-  }, [hovered, reducedMotion]);
+  }, [following, reducedMotion]);
 
   if (works.length === 0) return <p className="empty">No works yet.</p>;
 
-  const shown = hovered === null ? null : works[hovered];
+  const show = (index: number) => {
+    window.clearTimeout(hideTimer.current);
+    window.clearTimeout(clearTimer.current);
+    nextKey.current += 1;
+    const key = nextKey.current;
+    setStack((current) => pushLayer(current, index, key));
+    setVisible(true);
+  };
+
+  const hide = (delay: number) => {
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => {
+      setVisible(false);
+      // Tumpukan dikosongkan setelah preview selesai mengecil.
+      window.clearTimeout(clearTimer.current);
+      clearTimer.current = window.setTimeout(() => setStack([]), HIDE_MS);
+    }, delay);
+  };
+
+  const hovered = visible ? topIndex(stack) : null;
 
   return (
     <div
@@ -58,10 +112,7 @@ export function ListView({ works }: ListViewProps) {
       onPointerMove={(event) => {
         target.current = { x: event.clientX, y: event.clientY };
       }}
-      onPointerLeave={() => {
-        setHovered(null);
-        position.current.placed = false;
-      }}
+      onPointerLeave={() => hide(HIDE_DELAY_MS)}
     >
       <ol className="list-items">
         {works.map((work, index) => (
@@ -72,11 +123,14 @@ export function ListView({ works }: ListViewProps) {
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
                   target.current = { x: event.clientX, y: event.clientY };
-                  setHovered(index);
+                  show(index);
                 }
                 playSound('hover');
               }}
-              onFocus={() => setHovered(null)}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse' || event.pointerType === 'pen') hide(HIDE_DELAY_MS);
+              }}
+              onFocus={() => hide(0)}
               onClick={() => playSound('click')}
             >
               <span className="list-meta">
@@ -89,8 +143,20 @@ export function ListView({ works }: ListViewProps) {
           </li>
         ))}
       </ol>
-      <div ref={preview} className={`list-preview${shown ? ' show' : ''}`} aria-hidden="true">
-        {shown ? <WorkCover work={shown} number={workNumber(hovered ?? 0)} eager /> : null}
+      <div ref={preview} className={`list-preview${visible ? ' show' : ''}`} aria-hidden="true">
+        <div className="list-preview-inner">
+          {stack.map((layer) => (
+            <div
+              key={layer.key}
+              className={`list-preview-layer${layer.animate ? ' is-entering' : ''}`}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setStack((current) => settleLayers(current, layer.key));
+              }}
+            >
+              <WorkCover work={works[layer.index]} number={workNumber(layer.index)} eager />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
